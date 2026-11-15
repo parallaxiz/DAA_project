@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+Allow: /find-pool
+Allow: /algo-lab
+Allow: /traffic
+Allow: /schedules
+Allow: /contact
+Allow: /privacy
+Allow: /terms
+Allow: /accessibility
+Disallow: /api/
+Disallow: /demo
+Disallow: /dashboard
+Disallow: /my-rides
+Disallow: /create-pool
+Disallow: /onboarding
+
+Sitemap: http://localhost:5173/sitemap.xml
+

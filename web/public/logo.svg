@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1F2040" />
+      <stop offset="100%" stop-color="#0F1024" />
+    </linearGradient>
+    <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9FA0FF" />
+      <stop offset="50%" stop-color="#D5E8E6" />
+      <stop offset="100%" stop-color="#FF7171" />
+    </linearGradient>
+    <linearGradient id="pinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7171" />
+      <stop offset="100%" stop-color="#D94343" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Rounded App Tile Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- Outer Pulse Ring -->
+  <circle cx="256" cy="230" r="170" fill="none" stroke="#9FA0FF" stroke-width="4" stroke-opacity="0.15" stroke-dasharray="8 8" />
+
+  <!-- S-Curve Transit Route Line -->
+  <path d="M 110 390 C 180 390, 160 270, 256 270 C 340 270, 330 160, 400 160"
+        fill="none" stroke="url(#routeGrad)" stroke-width="20" stroke-linecap="round" />
+
+  <!-- Secondary Transit Path -->
+  <path d="M 120 180 C 180 180, 210 240, 256 240 C 300 240, 340 370, 395 370"
+        fill="none" stroke="#D5E8E6" stroke-width="12" stroke-linecap="round" stroke-dasharray="14 10" stroke-opacity="0.75" />
+
+  <!-- Waypoint Nodes -->
+  <circle cx="110" cy="390" r="18" fill="#FFF3E3" stroke="#9FA0FF" stroke-width="8" />
+  <circle cx="400" cy="160" r="18" fill="#FFF3E3" stroke="#9FA0FF" stroke-width="8" />
+  <circle cx="120" cy="180" r="12" fill="#D5E8E6" />
+  <circle cx="395" cy="370" r="12" fill="#D5E8E6" />
+
+  <!-- Central Destination Pin (VIT Pune Hub) -->
+  <g filter="url(#glow)">
+    <!-- Pin Head & Body -->
+    <path d="M 256 120 C 215 120, 185 150, 185 192 C 185 242, 245 305, 256 316 C 267 305, 327 242, 327 192 C 327 150, 297 120, 256 120 Z"
+          fill="url(#pinGrad)" />
+    <!-- Inner Pin Core (Sync / Transit Symbol) -->
+    <circle cx="256" cy="192" r="26" fill="#FFF3E3" />
+    <circle cx="256" cy="192" r="14" fill="#1F2040" />
+    <!-- Connector Arrow in Pin -->
+    <path d="M 252 184 L 260 192 L 252 200" stroke="#FFF3E3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+
+  <!-- Pulse Wave Under Pin -->
+  <ellipse cx="256" cy="326" rx="36" ry="10" fill="#9FA0FF" opacity="0.4" />
+</svg>
+

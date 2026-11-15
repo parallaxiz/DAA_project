@@ -1,0 +1,27 @@
+{
+  "name": "campusconnect-root",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n \"WEB,API\" -c \"cyan,magenta\" \"npm run dev --workspace=web\" \"npm run dev --workspace=server\"",
+    "build": "npm run build --workspace=shared && npm run build --workspace=server && npm run build --workspace=web",
+    "build:engine": "cd engine && cmd /c build.bat",
+    "test": "vitest run",
+    "test:parity": "tsx shared/algorithms/tests/parity.test.ts",
+    "audit": "tsx scripts/audit.ts",
+    "backup:export": "tsx scripts/backup_export.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}
+

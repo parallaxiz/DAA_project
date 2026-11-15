@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1F2040" />
+      <stop offset="100%" stop-color="#0F1024" />
+    </linearGradient>
+    <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9FA0FF" />
+      <stop offset="50%" stop-color="#D5E8E6" />
+      <stop offset="100%" stop-color="#FF7171" />
+    </linearGradient>
+    <linearGradient id="pinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7171" />
+      <stop offset="100%" stop-color="#D94343" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <path d="M 110 390 C 180 390, 160 270, 256 270 C 340 270, 330 160, 400 160"
+        fill="none" stroke="url(#routeGrad)" stroke-width="26" stroke-linecap="round" />
+  <circle cx="110" cy="390" r="22" fill="#FFF3E3" stroke="#9FA0FF" stroke-width="8" />
+  <circle cx="400" cy="160" r="22" fill="#FFF3E3" stroke="#9FA0FF" stroke-width="8" />
+  <path d="M 256 120 C 215 120, 185 150, 185 192 C 185 242, 245 305, 256 316 C 267 305, 327 242, 327 192 C 327 150, 297 120, 256 120 Z"
+        fill="url(#pinGrad)" />
+  <circle cx="256" cy="192" r="26" fill="#FFF3E3" />
+  <circle cx="256" cy="192" r="14" fill="#1F2040" />
+</svg>
+

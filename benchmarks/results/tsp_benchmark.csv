@@ -1,0 +1,6 @@
+Stops,HeldKarp_Exact_ms,TwoOpt_Approx_ms,Exact_Dist_km,Approx_Dist_km,Approx_Ratio
+4,0,0,30.9874,30.9874,1
+6,0,0,40.6173,40.6173,1
+8,0,0,57.2178,57.2178,1
+10,0,0,63.6861,63.6861,1
+12,2.012,0,72.5411,72.5411,1
