@@ -35,20 +35,20 @@ export const LoginPage: React.FC = () => {
         canonicalPath="/login"
       />
 
-      <div className="min-h-[80vh] flex items-center justify-center px-4 py-16">
-        <div className="max-w-md w-full bg-brand-card p-8 rounded-2xl border border-brand-border shadow-xl">
-          <div className="text-center mb-8">
-            <div className="inline-flex p-3 rounded-2xl bg-brand-primary/20 text-brand-primary mb-3">
-              <img src="/logo.svg" alt="CampusConnect Logo" className="w-10 h-10" />
+      <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
+        <div className="max-w-sm w-full bg-brand-card p-6 rounded-md border border-brand-border">
+          <div className="text-center mb-6">
+            <div className="w-8 h-8 mx-auto mb-2 flex items-center justify-center">
+              <img src="/logo.svg" alt="CampusConnect Logo" className="w-8 h-8" />
             </div>
-            <h1 className="text-2xl font-extrabold text-brand-text">Sign In to CampusConnect</h1>
-            <p className="text-xs text-brand-text-muted mt-2">
+            <h1 className="text-lg font-bold text-brand-text">Sign In to CampusConnect</h1>
+            <p className="text-xs text-brand-text-muted mt-1">
               University transit &amp; rideshare synchronization portal for VIT Pune.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 p-3 bg-brand-danger/10 border border-brand-danger/30 rounded-xl text-brand-danger text-xs font-semibold">
+            <div className="mb-4 p-2.5 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md text-red-700 dark:text-red-300 text-xs">
               {error}
             </div>
           )}
@@ -57,9 +57,9 @@ export const LoginPage: React.FC = () => {
           <button
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full flex items-center justify-center space-x-3 px-4 py-3 rounded-xl border border-brand-border bg-brand-card hover:bg-brand-surface/50 text-brand-text font-bold shadow-sm transition-all min-h-[48px] focus:ring-2 focus:ring-brand-primary"
+            className="w-full flex items-center justify-center space-x-2.5 px-3.5 py-2 rounded-md border border-brand-border bg-brand-card hover:bg-brand-surface text-brand-text text-xs font-medium transition-colors min-h-[44px]"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path
                 fill="#4285F4"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -81,52 +81,52 @@ export const LoginPage: React.FC = () => {
           </button>
 
           {!isSupabaseConfigured && (
-            <p className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-2 rounded-lg mt-3 text-center border border-amber-200 dark:border-amber-900">
-              Note: Supabase API keys not detected in local .env. Use the instant Demo options below to test the entire application.
+            <p className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 p-2 rounded-md mt-3 text-center border border-amber-200 dark:border-amber-900">
+              Note: Supabase API keys not configured. Use the demo profiles below to test all functionality.
             </p>
           )}
 
           {/* Quick Demo Credentials */}
-          <div className="mt-8 pt-6 border-t border-brand-border">
-            <span className="block text-center text-xs font-bold uppercase tracking-wider text-brand-text-muted mb-3">
-              Fast Demo Profiles (Instant Access)
+          <div className="mt-6 pt-5 border-t border-brand-border">
+            <span className="block text-center text-[10px] font-semibold uppercase tracking-wider text-brand-text-muted mb-2.5">
+              Instant Demo Access
             </span>
             <div className="grid grid-cols-1 gap-2">
               <button
                 onClick={() => handleDemoSignIn('admin')}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-brand-surface/50 hover:bg-brand-surface text-brand-text text-xs font-semibold transition-colors min-h-[44px]"
+                className="w-full flex items-center justify-between px-3 py-2 rounded-md bg-brand-surface hover:bg-brand-surface/80 text-brand-text text-xs font-medium border border-brand-border transition-colors min-h-[44px]"
               >
                 <div className="flex items-center space-x-2">
-                  <Shield className="w-4 h-4 text-brand-danger" />
-                  <span>Ved (Project Lead &bull; Admin)</span>
+                  <Shield className="w-3.5 h-3.5 text-brand-danger" />
+                  <span>Ved (Admin)</span>
                 </div>
-                <span className="text-[10px] bg-brand-danger text-white px-1.5 py-0.5 rounded">
+                <span className="text-[10px] bg-brand-danger/10 text-brand-danger border border-brand-danger/20 px-1.5 py-0.5 rounded font-semibold uppercase">
                   Admin
                 </span>
               </button>
 
               <button
                 onClick={() => handleDemoSignIn('driver')}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-brand-surface/50 hover:bg-brand-surface text-brand-text text-xs font-semibold transition-colors min-h-[44px]"
+                className="w-full flex items-center justify-between px-3 py-2 rounded-md bg-brand-surface hover:bg-brand-surface/80 text-brand-text text-xs font-medium border border-brand-border transition-colors min-h-[44px]"
               >
                 <div className="flex items-center space-x-2">
-                  <Car className="w-4 h-4 text-brand-primary" />
-                  <span>Kothrud Driver (Swift VXI)</span>
+                  <Car className="w-3.5 h-3.5 text-brand-primary" />
+                  <span>Kothrud Driver (Swift)</span>
                 </div>
-                <span className="text-[10px] bg-brand-primary text-brand-text px-1.5 py-0.5 rounded">
+                <span className="text-[10px] bg-brand-primary/10 text-brand-primary border border-brand-primary/20 px-1.5 py-0.5 rounded font-semibold uppercase">
                   Driver
                 </span>
               </button>
 
               <button
                 onClick={() => handleDemoSignIn('rider')}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-brand-surface/50 hover:bg-brand-surface text-brand-text text-xs font-semibold transition-colors min-h-[44px]"
+                className="w-full flex items-center justify-between px-3 py-2 rounded-md bg-brand-surface hover:bg-brand-surface/80 text-brand-text text-xs font-medium border border-brand-border transition-colors min-h-[44px]"
               >
                 <div className="flex items-center space-x-2">
-                  <User className="w-4 h-4 text-brand-text-muted" />
-                  <span>Kondhwa Student (Peer Rider)</span>
+                  <User className="w-3.5 h-3.5 text-brand-text-muted" />
+                  <span>Kondhwa Student</span>
                 </div>
-                <span className="text-[10px] bg-gray-200 dark:bg-gray-700 text-brand-text px-1.5 py-0.5 rounded">
+                <span className="text-[10px] bg-brand-surface text-brand-text-muted border border-brand-border px-1.5 py-0.5 rounded font-semibold uppercase">
                   Rider
                 </span>
               </button>

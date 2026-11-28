@@ -7,31 +7,31 @@ export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-brand-card border-t border-brand-border text-brand-text transition-colors duration-200 mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <footer className="bg-brand-card border-t border-brand-border text-brand-text transition-colors duration-150 mt-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Info */}
-          <div className="md:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center space-x-3 group min-h-[44px] w-fit">
-              <img src="/logo.svg" alt="CampusConnect Logo" className="w-8 h-8" />
-              <span className="font-extrabold text-xl tracking-tight text-brand-text">
+          <div className="md:col-span-2 space-y-3">
+            <Link to="/" className="flex items-center space-x-2.5 min-h-[44px] w-fit">
+              <img src="/logo.svg" alt="CampusConnect Logo" className="w-7 h-7" />
+              <span className="font-semibold text-base tracking-tight text-brand-text">
                 Campus<span className="text-brand-primary">Connect</span>
               </span>
             </Link>
-            <p className="text-sm text-brand-text-muted max-w-md leading-relaxed">
-              {siteConfig.tagline}. Designed for Vishwakarma Institute of Technology (VIT Pune)
-              students and faculty to coordinate eco-friendly carpools and analyze campus transit
-              bottlenecks using Design &amp; Analysis of Algorithms principles.
+            <p className="text-xs text-brand-text-muted max-w-md leading-relaxed">
+              {siteConfig.tagline}. Built for Vishwakarma Institute of Technology (VIT Pune)
+              students and faculty to coordinate shared commutes and study transit bottlenecks
+              using Design &amp; Analysis of Algorithms principles.
             </p>
             <div className="flex items-center space-x-2 text-xs text-brand-text-muted">
-              <MapPin className="w-4 h-4 text-brand-primary flex-shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-brand-text-muted flex-shrink-0" />
               <span>{siteConfig.address.full}</span>
             </div>
             <div className="flex items-center space-x-2 text-xs text-brand-text-muted">
-              <Mail className="w-4 h-4 text-brand-primary flex-shrink-0" />
+              <Mail className="w-3.5 h-3.5 text-brand-text-muted flex-shrink-0" />
               <a
                 href={`mailto:${siteConfig.contactEmail}`}
-                className="hover:underline focus:outline-none focus:ring-1 focus:ring-brand-primary"
+                className="hover:text-brand-text transition-colors focus:outline-none focus:underline"
               >
                 {siteConfig.contactEmail}
               </a>
@@ -40,10 +40,10 @@ export const Footer: React.FC = () => {
 
           {/* Core Algorithms & Pages */}
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-brand-text mb-4">
-              Explore Algorithms
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-text mb-3">
+              Algorithms
             </h2>
-            <ul className="space-y-2 text-sm text-brand-text-muted">
+            <ul className="space-y-2 text-xs text-brand-text-muted">
               <li>
                 <Link to="/algo-lab" className="hover:text-brand-text transition-colors">
                   D&amp;C Closest-Pair (Unit II)
@@ -74,10 +74,10 @@ export const Footer: React.FC = () => {
 
           {/* Legal, Compliance & University Notice */}
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-brand-text mb-4">
-              Compliance &amp; Legal
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-text mb-3">
+              Project &amp; Legal
             </h2>
-            <ul className="space-y-2 text-sm text-brand-text-muted">
+            <ul className="space-y-2 text-xs text-brand-text-muted">
               <li>
                 <Link to="/privacy" className="hover:text-brand-text transition-colors">
                   Privacy Policy
@@ -95,7 +95,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/contact" className="hover:text-brand-text transition-colors">
-                  Contact Developer
+                  Contact Maintainer
                 </Link>
               </li>
             </ul>
@@ -123,16 +123,16 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Academic Project Banner & Copyright */}
-        <div className="mt-8 pt-8 border-t border-brand-border flex flex-col md:flex-row items-center justify-between text-xs text-brand-text-muted gap-4">
+        <div className="mt-8 pt-6 border-t border-brand-border flex flex-col md:flex-row items-center justify-between text-xs text-brand-text-muted gap-3">
           <p className="flex items-center gap-1.5 text-center md:text-left">
-            <ShieldCheck className="w-4 h-4 text-brand-primary" />
+            <ShieldCheck className="w-3.5 h-3.5 text-brand-text-muted flex-shrink-0" />
             <span>
-              &copy; {currentYear} {siteConfig.legalEntity}. Built for DAA Course at VIT Pune.
-              All fare calculations are simulated; no money moves.
+              &copy; {currentYear} {siteConfig.legalEntity}. Academic project for DAA course at VIT Pune.
+              All fare calculations are simulated; no monetary transactions occur.
             </span>
           </p>
-          <p className="flex items-center gap-1">
-            Engineered with <Heart className="w-3.5 h-3.5 text-brand-danger inline" /> in Pune, India
+          <p className="flex items-center gap-1 text-[11px]">
+            Engineered in Pune, Maharashtra
           </p>
         </div>
       </div>

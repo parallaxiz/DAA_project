@@ -49,7 +49,7 @@ export const siteConfig: SiteConfig = {
     lat: 18.4636,
     lng: 73.8682,
   },
-  url: process.env.SITE_URL || "http://localhost:5173",
+  url: (typeof process !== "undefined" && process.env?.SITE_URL) || "http://localhost:5173",
   links: {},
   socialLinks: [],
   academicDisclaimer:

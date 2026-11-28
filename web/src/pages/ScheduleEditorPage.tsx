@@ -108,15 +108,15 @@ export const ScheduleEditorPage: React.FC = () => {
         </div>
 
         {/* Day Selector Tabs */}
-        <div className="flex overflow-x-auto space-x-2 pb-2 border-b border-brand-border">
+        <div className="flex overflow-x-auto space-x-1.5 pb-2 border-b border-brand-border">
           {DAYS.map((day, idx) => (
             <button
               key={day}
               onClick={() => setSelectedDay(idx)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors min-h-[44px] ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors min-h-[38px] ${
                 selectedDay === idx
-                  ? 'bg-brand-primary text-brand-text shadow'
-                  : 'bg-brand-card text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/40'
+                  ? 'bg-brand-primary text-white shadow-xs'
+                  : 'bg-brand-card text-brand-text-muted hover:text-brand-text border border-brand-border font-normal'
               }`}
             >
               {day}
@@ -125,45 +125,45 @@ export const ScheduleEditorPage: React.FC = () => {
         </div>
 
         {/* Schedule List & Add Form */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Day Schedule Items */}
-          <div className="md:col-span-2 space-y-4">
-            <h2 className="text-base font-bold text-brand-text flex items-center justify-between">
+          <div className="md:col-span-2 space-y-3.5">
+            <h2 className="text-sm font-semibold text-brand-text flex items-center justify-between">
               <span>{DAYS[selectedDay]} Classes &amp; Commute</span>
-              <span className="text-xs text-brand-text-muted font-normal">
+              <span className="text-[11px] text-brand-text-muted font-normal">
                 {daySchedules.length} events logged
               </span>
             </h2>
 
             {daySchedules.length === 0 ? (
-              <div className="p-8 bg-brand-card rounded-2xl border border-brand-border text-center text-xs text-brand-text-muted">
+              <div className="p-6 bg-brand-card rounded-md border border-brand-border text-center text-xs text-brand-text-muted">
                 No classes scheduled for {DAYS[selectedDay]}. Add your timetable using the form on the right.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {daySchedules.map((entry) => (
                   <div
                     key={entry.id}
-                    className="p-4 bg-brand-card rounded-2xl border border-brand-border flex items-center justify-between shadow-sm"
+                    className="p-3 bg-brand-card rounded-md border border-brand-border flex items-center justify-between"
                   >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 rounded-xl bg-brand-surface flex items-center justify-center text-brand-text">
-                        <Clock className="w-5 h-5 text-brand-primary" />
+                    <div className="flex items-center space-x-2.5">
+                      <div className="w-8 h-8 rounded-md bg-brand-surface flex items-center justify-center text-brand-text">
+                        <Clock className="w-4 h-4 text-brand-primary" />
                       </div>
                       <div>
-                        <div className="font-bold text-sm text-brand-text">
+                        <div className="font-semibold text-xs text-brand-text">
                           {entry.start_time} &ndash; {entry.end_time}
                         </div>
-                        <div className="text-xs text-brand-text-muted">{entry.location_label}</div>
+                        <div className="text-[11px] text-brand-text-muted">{entry.location_label}</div>
                       </div>
                     </div>
 
                     <button
                       onClick={() => handleRemove(entry.id)}
-                      className="p-2 text-brand-danger hover:bg-brand-danger/10 rounded-lg min-h-[40px]"
+                      className="p-1.5 text-brand-danger hover:bg-red-50 dark:hover:bg-red-950/20 rounded min-h-[36px]"
                       aria-label="Remove Event"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -171,16 +171,16 @@ export const ScheduleEditorPage: React.FC = () => {
             )}
 
             {/* Greedy Interval Scheduling Live Analysis */}
-            <div className="p-4 bg-brand-surface/30 rounded-2xl border border-brand-border text-xs space-y-2">
-              <div className="flex items-center space-x-1.5 font-bold text-brand-text">
-                <Sparkles className="w-4 h-4 text-brand-primary" />
+            <div className="p-3 bg-brand-surface rounded-md border border-brand-border text-xs space-y-1.5">
+              <div className="flex items-center space-x-1.5 font-semibold text-brand-text">
+                <Clock className="w-3.5 h-3.5 text-brand-primary" />
                 <span>Greedy Interval Scheduling Analysis</span>
               </div>
               <p className="text-brand-text-muted">
                 Maximal compatible non-overlapping classes on {DAYS[selectedDay]}:{' '}
                 <strong className="text-brand-text">{optimalSubset.length} of {daySchedules.length}</strong>
               </p>
-              <div className="text-[11px] text-brand-text-muted italic">
+              <div className="text-[11px] text-brand-text-muted">
                 Sorted by earliest finish time in O(n log n). Carpools can comfortably arrive by{' '}
                 {daySchedules[0]?.start_time ? `${daySchedules[0].start_time} AM` : '08:30 AM'}.
               </div>
@@ -188,18 +188,18 @@ export const ScheduleEditorPage: React.FC = () => {
           </div>
 
           {/* Add Interval Form */}
-          <div className="bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm h-fit">
-            <h2 className="text-sm font-bold text-brand-text mb-4">Add Class / Lab Session</h2>
+          <div className="bg-brand-card p-5 rounded-md border border-brand-border h-fit">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-text mb-3">Add Session</h2>
 
             {formError && (
-              <div className="mb-4 p-2 bg-brand-danger/15 border border-brand-danger/30 rounded-lg text-brand-danger text-xs font-semibold">
+              <div className="mb-3 p-2 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900 rounded-md text-red-700 dark:text-red-300 text-xs">
                 {formError}
               </div>
             )}
 
-            <form onSubmit={handleAddEntry} className="space-y-4 text-xs">
+            <form onSubmit={handleAddEntry} className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-brand-text uppercase mb-1">
+                <label className="block font-medium text-brand-text uppercase text-[11px] mb-1">
                   Start Time
                 </label>
                 <input
@@ -207,12 +207,12 @@ export const ScheduleEditorPage: React.FC = () => {
                   value={newStart}
                   onChange={(e) => setNewStart(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-background text-brand-text min-h-[44px]"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-brand-border bg-brand-background text-brand-text min-h-[40px]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-brand-text uppercase mb-1">
+                <label className="block font-medium text-brand-text uppercase text-[11px] mb-1">
                   End Time (Must be after start)
                 </label>
                 <input
@@ -220,12 +220,12 @@ export const ScheduleEditorPage: React.FC = () => {
                   value={newEnd}
                   onChange={(e) => setNewEnd(e.target.value)}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-background text-brand-text min-h-[44px]"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-brand-border bg-brand-background text-brand-text min-h-[40px]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-brand-text uppercase mb-1">
+                <label className="block font-medium text-brand-text uppercase text-[11px] mb-1">
                   Class / Location Name
                 </label>
                 <input
@@ -234,15 +234,15 @@ export const ScheduleEditorPage: React.FC = () => {
                   onChange={(e) => setNewLabel(e.target.value)}
                   placeholder="e.g. DAA Lecture / Workshop"
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-background text-brand-text min-h-[44px]"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-brand-border bg-brand-background text-brand-text min-h-[40px]"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-brand-primary text-brand-text font-bold rounded-xl shadow hover:bg-brand-primary-hover transition-colors min-h-[44px] flex items-center justify-center space-x-1"
+                className="w-full py-2 bg-brand-primary text-white font-medium rounded-md hover:bg-brand-primary-hover transition-colors min-h-[44px] flex items-center justify-center space-x-1"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5" />
                 <span>Add to {DAYS[selectedDay]}</span>
               </button>
             </form>

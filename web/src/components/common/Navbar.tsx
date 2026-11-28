@@ -48,24 +48,24 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-transform duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-40 transition-transform duration-200 ${
         showHeader ? 'translate-y-0' : '-translate-y-full'
-      } bg-brand-card/90 dark:bg-brand-card/90 backdrop-blur-md border-b border-brand-border`}
+      } bg-brand-card/95 dark:bg-brand-card/95 backdrop-blur-sm border-b border-brand-border`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-14">
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center space-x-3 group min-h-[44px] min-w-[44px]"
+            className="flex items-center space-x-2.5 min-h-[44px] min-w-[44px]"
             aria-label={`${siteConfig.name} Home`}
           >
             <img
               src="/logo.svg"
               alt="CampusConnect Transit Pin Logo"
-              className="w-9 h-9 transition-transform group-hover:scale-105"
+              className="w-7 h-7"
             />
-            <span className="font-extrabold text-xl tracking-tight text-brand-text">
+            <span className="font-semibold text-base tracking-tight text-brand-text">
               Campus<span className="text-brand-primary">Connect</span>
             </span>
           </Link>
@@ -83,10 +83,10 @@ export const Navbar: React.FC = () => {
                 <Link
                   key={item.href}
                   to={item.href}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors min-h-[44px] flex items-center ${
+                  className={`px-2.5 py-1.5 rounded-md text-xs transition-colors min-h-[44px] flex items-center ${
                     isActive
-                      ? 'bg-brand-primary text-brand-text font-bold shadow-sm'
-                      : 'text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/40'
+                      ? 'bg-brand-primary/10 text-brand-primary font-medium'
+                      : 'text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/60 font-normal'
                   }`}
                   aria-current={isActive ? 'page' : undefined}
                 >
@@ -97,39 +97,39 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right Action Icons (Theme Toggle, Auth) */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1.5">
             {/* Dark Mode Toggle */}
             <button
               onClick={toggleTheme}
-              className="p-2.5 rounded-lg text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/50 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              className="p-2 rounded-md text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/60 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             >
               {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-amber-300" />
+                <Sun className="w-4 h-4 text-amber-300" />
               ) : (
-                <Moon className="w-5 h-5 text-brand-text" />
+                <Moon className="w-4 h-4 text-brand-text-muted" />
               )}
             </button>
 
             {/* User Menu / Sign In */}
             {user ? (
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-1.5">
                 <Link
                   to="/dashboard"
-                  className="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-brand-surface/60 text-brand-text text-sm font-semibold hover:bg-brand-surface transition-colors min-h-[44px]"
+                  className="hidden sm:flex items-center space-x-2 px-2.5 py-1 rounded-md bg-brand-surface text-brand-text text-xs font-medium hover:bg-brand-surface/80 border border-brand-border transition-colors min-h-[44px]"
                   title={user.email || 'User Profile'}
                 >
-                  <User className="w-4 h-4 text-brand-primary" />
+                  <User className="w-3.5 h-3.5 text-brand-primary" />
                   <span className="truncate max-w-[120px]">
                     {profile?.full_name?.split(' ')[0] || 'User'}
                   </span>
                   {isAdmin && (
-                    <span className="bg-brand-danger text-white text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">
+                    <span className="bg-brand-danger/10 text-brand-danger border border-brand-danger/20 text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded">
                       Admin
                     </span>
                   )}
                   {isDriver && !isAdmin && (
-                    <span className="bg-brand-primary text-brand-text text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">
+                    <span className="bg-brand-primary/10 text-brand-primary border border-brand-primary/20 text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded">
                       Driver
                     </span>
                   )}
@@ -137,19 +137,19 @@ export const Navbar: React.FC = () => {
 
                 <button
                   onClick={signOut}
-                  className="p-2 rounded-lg text-brand-text-muted hover:text-brand-danger hover:bg-brand-surface/50 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                  className="p-2 rounded-md text-brand-text-muted hover:text-brand-danger hover:bg-brand-surface/60 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                   aria-label="Sign Out"
                   title="Sign Out"
                 >
-                  <LogOut className="w-5 h-5" />
+                  <LogOut className="w-4 h-4" />
                 </button>
               </div>
             ) : (
               <Link
                 to="/login"
-                className="flex items-center space-x-2 px-4 py-2 rounded-lg bg-brand-primary text-brand-text text-sm font-bold shadow hover:bg-brand-primary-hover transition-colors min-h-[44px]"
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-brand-primary text-white text-xs font-medium hover:bg-brand-primary-hover transition-colors min-h-[44px]"
               >
-                <LogIn className="w-4 h-4" />
+                <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In</span>
               </Link>
             )}
@@ -171,7 +171,7 @@ export const Navbar: React.FC = () => {
       {mobileMenuOpen && (
         <div
           ref={menuRef}
-          className="md:hidden border-b border-brand-border bg-brand-card px-4 pt-3 pb-6 space-y-1 shadow-xl animate-in slide-in-from-top-2"
+          className="md:hidden border-b border-brand-border bg-brand-card px-4 pt-3 pb-6 space-y-1 shadow-md"
         >
           {siteConfig.nav.map((item) => {
             if (item.href === '/create-pool' && (!user || !isDriver)) return null;
@@ -182,10 +182,10 @@ export const Navbar: React.FC = () => {
               <Link
                 key={item.href}
                 to={item.href}
-                className={`block px-3 py-2.5 rounded-lg text-base font-medium min-h-[44px] flex items-center ${
+                className={`block px-3 py-2 rounded-md text-sm min-h-[44px] flex items-center ${
                   isActive
-                    ? 'bg-brand-primary text-brand-text font-bold'
-                    : 'text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/40'
+                    ? 'bg-brand-primary/10 text-brand-primary font-medium'
+                    : 'text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/60 font-normal'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
               >

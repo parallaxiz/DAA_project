@@ -5,6 +5,9 @@ import path from 'path';
 export default defineConfig(({ mode }) => ({
   envDir: path.resolve(__dirname, '..'),
   plugins: [react()],
+  define: {
+    'process.env': {},
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

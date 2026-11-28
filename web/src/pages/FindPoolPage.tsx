@@ -111,15 +111,15 @@ export const FindPoolPage: React.FC = () => {
         canonicalPath="/find-pool"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div>
-          <span className="text-xs font-bold text-brand-primary uppercase tracking-wider">
-            Commuter Search
+          <span className="text-xs font-semibold text-brand-primary uppercase tracking-wider">
+            Ride Directory
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-text mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-brand-text mt-0.5">
             Find an Open Campus Carpool
           </h1>
-          <p className="text-xs text-brand-text-muted mt-1 max-w-2xl">
+          <p className="text-xs text-brand-text-muted mt-0.5 max-w-2xl">
             Browse active carpools created by verified VIT Pune student and faculty drivers.
             Reserve an empty seat with automated DP cost calculation.
           </p>
@@ -127,36 +127,36 @@ export const FindPoolPage: React.FC = () => {
 
         {/* Feedback alerts */}
         {bookingSuccess && (
-          <div className="p-4 bg-emerald-100 dark:bg-emerald-950/40 border border-emerald-400 rounded-xl text-emerald-800 dark:text-emerald-300 text-sm flex items-center space-x-2 animate-in fade-in">
-            <Check className="w-5 h-5 flex-shrink-0" />
+          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-md text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2">
+            <Check className="w-4 h-4 flex-shrink-0 text-emerald-600" />
             <span>{bookingSuccess}</span>
           </div>
         )}
         {bookingError && (
-          <div className="p-4 bg-brand-danger/15 border border-brand-danger rounded-xl text-brand-danger text-sm flex items-center space-x-2 animate-in fade-in">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <div className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md text-red-800 dark:text-red-300 text-xs flex items-center space-x-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-600" />
             <span>{bookingError}</span>
           </div>
         )}
 
         {/* Search & Filter Bar */}
-        <div className="p-4 bg-brand-card rounded-2xl border border-brand-border shadow-sm flex flex-col md:flex-row gap-4">
+        <div className="p-3 bg-brand-card rounded-md border border-brand-border flex flex-col md:flex-row gap-3">
           <div className="flex-1 relative">
-            <Search className="w-5 h-5 text-brand-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-brand-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by driver name, department, or pickup stop..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-brand-border bg-brand-background text-brand-text text-sm focus:ring-2 focus:ring-brand-primary min-h-[44px]"
+              className="w-full pl-9 pr-3 py-2 rounded-md border border-brand-border bg-brand-background text-brand-text text-xs focus:ring-1 focus:ring-brand-primary min-h-[44px]"
             />
           </div>
 
-          <div className="w-full md:w-64">
+          <div className="w-full md:w-56">
             <select
               value={selectedSuburb}
               onChange={(e) => setSelectedSuburb(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-brand-border bg-brand-background text-brand-text text-sm focus:ring-2 focus:ring-brand-primary min-h-[44px]"
+              className="w-full px-3 py-2 rounded-md border border-brand-border bg-brand-background text-brand-text text-xs focus:ring-1 focus:ring-brand-primary min-h-[44px]"
               aria-label="Filter by Suburb"
             >
               <option value="all">All Pune Suburbs</option>
@@ -173,47 +173,47 @@ export const FindPoolPage: React.FC = () => {
 
         {/* Carpools Grid */}
         {loading ? (
-          <div className="py-20 text-center space-y-3">
-            <div className="w-10 h-10 border-4 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p className="text-sm font-semibold text-brand-text-muted">Loading available carpools...</p>
+          <div className="py-16 text-center space-y-2.5">
+            <div className="w-7 h-7 border-2 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p className="text-xs text-brand-text-muted">Loading available carpools...</p>
           </div>
         ) : filteredPools.length === 0 ? (
-          <div className="py-20 text-center bg-brand-card rounded-2xl border border-brand-border p-8">
-            <Car className="w-12 h-12 text-brand-primary mx-auto mb-3 opacity-60" />
-            <h3 className="text-base font-bold text-brand-text">No Matching Carpools Found</h3>
+          <div className="py-16 text-center bg-brand-card rounded-md border border-brand-border p-6">
+            <Car className="w-10 h-10 text-brand-text-muted mx-auto mb-2 opacity-50" />
+            <h3 className="text-sm font-semibold text-brand-text">No Matching Carpools Found</h3>
             <p className="text-xs text-brand-text-muted mt-1 max-w-md mx-auto">
               No open carpools match your current search query. Try broadening your filter or create
               a carpool if you are driving.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredPools.map((pool) => (
               <div
                 key={pool.id}
-                className="bg-brand-card rounded-2xl border border-brand-border shadow-sm hover:shadow-md transition-shadow p-6 flex flex-col justify-between space-y-4"
+                className="bg-brand-card rounded-md border border-brand-border hover:border-brand-primary/40 transition-colors p-4 flex flex-col justify-between space-y-3.5"
               >
                 <div>
                   {/* Driver Header */}
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="font-bold text-base text-brand-text">
+                      <h3 className="font-semibold text-sm text-brand-text">
                         {pool.driver?.full_name || 'Driver'}
                       </h3>
-                      <p className="text-xs text-brand-text-muted">
+                      <p className="text-[11px] text-brand-text-muted">
                         {pool.driver?.department || 'Engineering'} &bull;{' '}
                         {pool.driver?.home_label || 'Pune'}
                       </p>
                     </div>
-                    <span className="bg-brand-surface text-brand-text text-xs font-bold px-2 py-1 rounded-lg">
+                    <span className="bg-brand-surface text-brand-text text-[11px] font-medium px-2 py-0.5 rounded border border-brand-border">
                       {pool.seats_available} seats left
                     </span>
                   </div>
 
                   {/* Vehicle details if available */}
                   {pool.vehicle && (
-                    <div className="mt-3 flex items-center space-x-2 text-xs text-brand-text-muted bg-brand-surface/30 px-3 py-1.5 rounded-lg border border-brand-border">
-                      <Car className="w-3.5 h-3.5 text-brand-primary flex-shrink-0" />
+                    <div className="mt-2.5 flex items-center space-x-2 text-[11px] text-brand-text-muted bg-brand-surface px-2.5 py-1 rounded border border-brand-border">
+                      <Car className="w-3 h-3 text-brand-text-muted flex-shrink-0" />
                       <span>
                         {pool.vehicle.model} ({pool.vehicle.fuel_type.toUpperCase()}) &bull;{' '}
                         {pool.vehicle.reg_number}
@@ -222,36 +222,36 @@ export const FindPoolPage: React.FC = () => {
                   )}
 
                   {/* Route Waypoints list */}
-                  <div className="mt-4 space-y-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-brand-text-muted block">
-                      Pickup Route Stops
+                  <div className="mt-3 space-y-1.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-text-muted block">
+                      Pickup Stops
                     </span>
-                    <div className="space-y-1.5 border-l-2 border-brand-primary/40 pl-3 ml-1 text-xs">
+                    <div className="space-y-1 border-l-2 border-brand-primary/40 pl-2.5 ml-1 text-xs">
                       {pool.waypoints.map((wp) => (
-                        <div key={wp.stop_order} className="flex items-center space-x-2 text-brand-text">
-                          <span className="w-1.5 h-1.5 rounded-full bg-brand-primary flex-shrink-0"></span>
-                          <span>{wp.label}</span>
+                        <div key={wp.stop_order} className="flex items-center space-x-1.5 text-brand-text">
+                          <span className="w-1 h-1 rounded-full bg-brand-primary flex-shrink-0"></span>
+                          <span className="text-xs">{wp.label}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-brand-border flex items-center justify-between">
+                <div className="pt-3 border-t border-brand-border flex items-center justify-between">
                   <div className="text-xs">
-                    <div className="flex items-center space-x-1 text-brand-text-muted">
-                      <Clock className="w-3.5 h-3.5" />
+                    <div className="flex items-center space-x-1 text-brand-text-muted text-[11px]">
+                      <Clock className="w-3 h-3" />
                       <span>{new Date(pool.departure_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
-                    <div className="text-[10px] text-brand-text-muted italic mt-0.5">
-                      Simulated, no money moves
+                    <div className="text-[10px] text-brand-text-muted italic">
+                      Simulated fare split
                     </div>
                   </div>
 
                   <button
                     onClick={() => handleRequestSeat(pool)}
                     disabled={pool.seats_available <= 0}
-                    className="px-4 py-2 bg-brand-primary text-brand-text text-xs font-bold rounded-xl shadow hover:bg-brand-primary-hover disabled:opacity-50 transition-colors min-h-[44px]"
+                    className="px-3 py-1.5 bg-brand-primary text-white text-xs font-medium rounded-md hover:bg-brand-primary-hover disabled:opacity-40 transition-colors min-h-[44px]"
                   >
                     Request Seat
                   </button>

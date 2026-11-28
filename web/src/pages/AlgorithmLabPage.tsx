@@ -91,53 +91,53 @@ export const AlgorithmLabPage: React.FC = () => {
         </div>
 
         {/* Algorithm Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-brand-border pb-3">
+        <div className="flex flex-wrap gap-1.5 border-b border-brand-border pb-3">
           <button
             onClick={() => setActiveTab('closest_pair')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors min-h-[44px] flex items-center space-x-2 ${
+            className={`px-3 py-1.5 rounded-md text-xs transition-colors min-h-[44px] flex items-center space-x-1.5 ${
               activeTab === 'closest_pair'
-                ? 'bg-brand-primary text-brand-text shadow'
-                : 'bg-brand-card text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/40'
+                ? 'bg-brand-primary text-white font-medium shadow-xs'
+                : 'bg-brand-card text-brand-text-muted hover:text-brand-text hover:bg-brand-surface border border-brand-border font-normal'
             }`}
           >
-            <Compass className="w-4 h-4" />
+            <Compass className="w-3.5 h-3.5" />
             <span>Unit II: D&amp;C Closest Pair</span>
           </button>
 
           <button
             onClick={() => setActiveTab('dp_cost')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors min-h-[44px] flex items-center space-x-2 ${
+            className={`px-3 py-1.5 rounded-md text-xs transition-colors min-h-[44px] flex items-center space-x-1.5 ${
               activeTab === 'dp_cost'
-                ? 'bg-brand-primary text-brand-text shadow'
-                : 'bg-brand-card text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/40'
+                ? 'bg-brand-primary text-white font-medium shadow-xs'
+                : 'bg-brand-card text-brand-text-muted hover:text-brand-text hover:bg-brand-surface border border-brand-border font-normal'
             }`}
           >
-            <Coins className="w-4 h-4" />
+            <Coins className="w-3.5 h-3.5" />
             <span>Unit III: Knapsack DP Cost Split</span>
           </button>
 
           <button
             onClick={() => setActiveTab('tsp_routing')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors min-h-[44px] flex items-center space-x-2 ${
+            className={`px-3 py-1.5 rounded-md text-xs transition-colors min-h-[44px] flex items-center space-x-1.5 ${
               activeTab === 'tsp_routing'
-                ? 'bg-brand-primary text-brand-text shadow'
-                : 'bg-brand-card text-brand-text-muted hover:text-brand-text hover:bg-brand-surface/40'
+                ? 'bg-brand-primary text-white font-medium shadow-xs'
+                : 'bg-brand-card text-brand-text-muted hover:text-brand-text hover:bg-brand-surface border border-brand-border font-normal'
             }`}
           >
-            <Route className="w-4 h-4" />
+            <Route className="w-3.5 h-3.5" />
             <span>Unit VI: Held-Karp vs 2-Opt TSP</span>
           </button>
         </div>
 
         {/* Tab 1: Closest Pair Divide & Conquer Animation */}
         {activeTab === 'closest_pair' && (
-          <div className="bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm space-y-6">
+          <div className="bg-brand-card p-5 rounded-md border border-brand-border space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-brand-text">
+                <h2 className="text-base font-semibold text-brand-text">
                   Divide &amp; Conquer Closest Pair Step-Through (O(n log n))
                 </h2>
-                <p className="text-xs text-brand-text-muted">
+                <p className="text-xs text-brand-text-muted mt-0.5">
                   Partition the points by median X-line, recursively find left/right minimums $\delta$,
                   and inspect points within the vertical strip.
                 </p>
@@ -146,24 +146,24 @@ export const AlgorithmLabPage: React.FC = () => {
               <div className="flex items-center space-x-2">
                 <button
                   onClick={() => setDcStep((prev) => (prev + 1) % 4)}
-                  className="px-4 py-2 bg-brand-primary text-brand-text text-xs font-bold rounded-xl shadow hover:bg-brand-primary-hover transition-colors flex items-center space-x-1 min-h-[44px]"
+                  className="px-3.5 py-1.5 bg-brand-primary text-white text-xs font-medium rounded-md hover:bg-brand-primary-hover transition-colors flex items-center space-x-1 min-h-[44px]"
                 >
-                  <Play className="w-3.5 h-3.5" />
+                  <Play className="w-3 h-3" />
                   <span>Next Step ({dcStep + 1}/4)</span>
                 </button>
                 <button
                   onClick={() => setDcStep(0)}
-                  className="p-2 bg-brand-surface/50 text-brand-text-muted hover:text-brand-text rounded-xl min-h-[44px]"
+                  className="p-2 bg-brand-surface text-brand-text-muted hover:text-brand-text rounded-md border border-brand-border min-h-[44px]"
                   title="Reset Animation"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
             {/* Step Explanation Banner */}
-            <div className="p-3 bg-brand-surface/40 rounded-xl border border-brand-border text-xs flex items-center space-x-2">
-              <Info className="w-4 h-4 text-brand-primary flex-shrink-0" />
+            <div className="p-2.5 bg-brand-surface rounded-md border border-brand-border text-xs flex items-center space-x-2">
+              <Info className="w-3.5 h-3.5 text-brand-primary flex-shrink-0" />
               <span>
                 {dcStep === 0 && 'Step 1: Input points plotted on local plane. Sorted by X coordinate.'}
                 {dcStep === 1 && `Step 2: Partition at Median line X = ${midX} into Left & Right subsets.`}
@@ -173,7 +173,7 @@ export const AlgorithmLabPage: React.FC = () => {
             </div>
 
             {/* Interactive SVG Canvas */}
-            <div className="relative w-full h-[360px] bg-brand-background rounded-xl border border-brand-border overflow-hidden">
+            <div className="relative w-full h-[360px] bg-brand-background rounded-md border border-brand-border overflow-hidden">
               <svg className="w-full h-full">
                 {/* Median Line (Step >= 1) */}
                 {dcStep >= 1 && (
@@ -182,9 +182,9 @@ export const AlgorithmLabPage: React.FC = () => {
                     y1={0}
                     x2={midX}
                     y2={360}
-                    stroke="#9FA0FF"
-                    strokeWidth={2}
-                    strokeDasharray="6 4"
+                    stroke="#2563eb"
+                    strokeWidth={1.5}
+                    strokeDasharray="4 4"
                   />
                 )}
 
@@ -195,11 +195,11 @@ export const AlgorithmLabPage: React.FC = () => {
                     y={0}
                     width={140}
                     height={360}
-                    fill="#9FA0FF"
-                    fillOpacity={0.12}
-                    stroke="#9FA0FF"
+                    fill="#2563eb"
+                    fillOpacity={0.08}
+                    stroke="#2563eb"
                     strokeWidth={1}
-                    strokeDasharray="4 4"
+                    strokeDasharray="3 3"
                   />
                 )}
 
@@ -209,27 +209,27 @@ export const AlgorithmLabPage: React.FC = () => {
                   const inStrip = Math.abs(pt.x - midX) < 70;
                   const nodeColor =
                     dcStep >= 3 && inStrip
-                      ? '#FF7171'
+                      ? '#dc2626'
                       : dcStep >= 1
                       ? isLeft
-                        ? '#9FA0FF'
-                        : '#D5E8E6'
-                      : '#9FA0FF';
+                        ? '#2563eb'
+                        : '#059669'
+                      : '#2563eb';
 
                   return (
                     <g key={pt.id} transform={`translate(${pt.x}, ${pt.y})`}>
                       <circle
-                        r={8}
+                        r={6}
                         fill={nodeColor}
-                        stroke="#1F2040"
-                        strokeWidth={2}
-                        className="cursor-pointer transition-all duration-300"
+                        stroke="#ffffff"
+                        strokeWidth={1.5}
+                        className="cursor-pointer transition-all duration-200"
                       />
                       <text
-                        x={12}
+                        x={10}
                         y={4}
-                        fontSize={11}
-                        fontWeight={700}
+                        fontSize={10}
+                        fontWeight={600}
                         fill="currentColor"
                         className="text-brand-text select-none"
                       >
@@ -245,52 +245,52 @@ export const AlgorithmLabPage: React.FC = () => {
 
         {/* Tab 2: Dynamic Programming Cost Allocation Table */}
         {activeTab === 'dp_cost' && (
-          <div className="bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm space-y-6">
+          <div className="bg-brand-card p-5 rounded-md border border-brand-border space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-brand-text">
+              <h2 className="text-base font-semibold text-brand-text">
                 Unit III: Knapsack Quota Dynamic Programming &amp; Largest Remainder
               </h2>
-              <p className="text-xs text-brand-text-muted mt-1">
+              <p className="text-xs text-brand-text-muted mt-0.5">
                 Computes continuous quotas based on detour km, dropoff rank, and trip frequency,
                 then applies discrete largest-remainder allocation to guarantee Sum(Share_i) == Total
                 with zero rounding drift.
               </p>
             </div>
 
-            <div className="flex items-center space-x-4">
-              <label className="text-xs font-bold text-brand-text uppercase">Total Pool Cost (INR):</label>
+            <div className="flex items-center space-x-3">
+              <label className="text-xs font-semibold text-brand-text uppercase">Total Pool Cost (INR):</label>
               <input
                 type="number"
                 value={dpTotalCost}
                 onChange={(e) => setDpTotalCost(Math.max(10, parseInt(e.target.value, 10) || 100))}
-                className="w-32 px-3 py-1.5 rounded-xl border border-brand-border bg-brand-background text-brand-text text-sm font-bold min-h-[44px]"
+                className="w-28 px-2.5 py-1 rounded-md border border-brand-border bg-brand-background text-brand-text text-xs font-semibold min-h-[44px]"
               />
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto border border-brand-border rounded-xl">
+            <div className="overflow-x-auto border border-brand-border rounded-md">
               <table className="w-full text-xs text-left">
-                <thead className="bg-brand-surface/40 uppercase font-bold text-brand-text border-b border-brand-border">
+                <thead className="bg-brand-surface uppercase text-[11px] font-semibold text-brand-text border-b border-brand-border">
                   <tr>
-                    <th className="p-3">Rider</th>
-                    <th className="p-3">Detour Distance</th>
-                    <th className="p-3">Pickup Rank</th>
-                    <th className="p-3">Exact Quota ($q_i$)</th>
-                    <th className="p-3">Floor $\lfloor q_i \rfloor$</th>
-                    <th className="p-3">Fractional Remainder</th>
-                    <th className="p-3 font-bold text-brand-primary">Final Allocation (INR)</th>
+                    <th className="p-2.5">Rider</th>
+                    <th className="p-2.5">Detour</th>
+                    <th className="p-2.5">Rank</th>
+                    <th className="p-2.5">Exact Quota ($q_i$)</th>
+                    <th className="p-2.5">Floor $\lfloor q_i \rfloor$</th>
+                    <th className="p-2.5">Remainder</th>
+                    <th className="p-2.5 font-semibold text-brand-primary">Allocation (INR)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-brand-border text-brand-text">
                   {dpResult.shares.map((s, idx) => (
-                    <tr key={s.rider_id} className="hover:bg-brand-surface/20">
-                      <td className="p-3 font-bold">{s.name}</td>
-                      <td className="p-3">{dpRiders[idx].detour_km} km</td>
-                      <td className="p-3">#{dpRiders[idx].pickup_order}</td>
-                      <td className="p-3 font-mono">₹ {s.exact_quota}</td>
-                      <td className="p-3 font-mono">₹ {Math.floor(s.exact_quota)}</td>
-                      <td className="p-3 font-mono">{s.fractional_remainder}</td>
-                      <td className="p-3 font-bold font-mono text-base text-brand-primary">
+                    <tr key={s.rider_id} className="hover:bg-brand-surface/40">
+                      <td className="p-2.5 font-medium">{s.name}</td>
+                      <td className="p-2.5 text-brand-text-muted">{dpRiders[idx].detour_km} km</td>
+                      <td className="p-2.5 text-brand-text-muted">#{dpRiders[idx].pickup_order}</td>
+                      <td className="p-2.5 font-mono">₹ {s.exact_quota}</td>
+                      <td className="p-2.5 font-mono">₹ {Math.floor(s.exact_quota)}</td>
+                      <td className="p-2.5 font-mono text-brand-text-muted">{s.fractional_remainder}</td>
+                      <td className="p-2.5 font-bold font-mono text-sm text-brand-primary">
                         ₹ {s.share_inr}
                       </td>
                     </tr>
@@ -299,10 +299,10 @@ export const AlgorithmLabPage: React.FC = () => {
               </table>
             </div>
 
-            <div className="p-3 bg-brand-surface/30 rounded-xl border border-brand-border flex items-center justify-between text-xs">
+            <div className="p-2.5 bg-brand-surface rounded-md border border-brand-border flex items-center justify-between text-xs">
               <span className="text-brand-text-muted">Total Distributed Shares:</span>
-              <span className="font-extrabold text-sm text-brand-text">
-                ₹ {dpResult.shares.reduce((acc, s) => acc + s.share_inr, 0)} of ₹ {dpTotalCost} (Zero Rounding Invariant Verified)
+              <span className="font-semibold text-xs text-brand-text">
+                ₹ {dpResult.shares.reduce((acc, s) => acc + s.share_inr, 0)} of ₹ {dpTotalCost} (Exact Invariant Verified)
               </span>
             </div>
           </div>
@@ -310,34 +310,34 @@ export const AlgorithmLabPage: React.FC = () => {
 
         {/* Tab 3: Held-Karp vs 2-Opt Comparison */}
         {activeTab === 'tsp_routing' && (
-          <div className="bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm space-y-6">
+          <div className="bg-brand-card p-5 rounded-md border border-brand-border space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-brand-text">
+              <h2 className="text-base font-semibold text-brand-text">
                 Unit VI: Exact Bellman-Held-Karp DP vs Nearest-Neighbor 2-Opt
               </h2>
-              <p className="text-xs text-brand-text-muted mt-1">
+              <p className="text-xs text-brand-text-muted mt-0.5">
                 TSP is NP-complete. We compare the exact Held-Karp dynamic programming formulation
                 $O(n^2 \cdot 2^n)$ against polynomial-time 2-opt local search $O(n^2)$.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Exact Held-Karp DP Card */}
-              <div className="p-5 bg-brand-surface/20 rounded-2xl border border-brand-border space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-brand-primary text-brand-text px-2 py-0.5 rounded">
+              <div className="p-4 bg-brand-surface rounded-md border border-brand-border space-y-2.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wider bg-brand-primary text-white px-2 py-0.5 rounded">
                   Exact Global Optimum
                 </span>
-                <h3 className="text-base font-bold text-brand-text">Held-Karp Dynamic Programming</h3>
-                <div className="text-3xl font-extrabold text-brand-primary font-mono">
+                <h3 className="text-sm font-semibold text-brand-text">Held-Karp Dynamic Programming</h3>
+                <div className="text-2xl font-bold text-brand-primary font-mono tracking-tight">
                   {tspExact.total_distance_km} km
                 </div>
-                <div className="text-xs text-brand-text-muted">
+                <div className="text-[11px] text-brand-text-muted">
                   Runtime: {tspExact.elapsed_microseconds} µs &bull; Bitmask DP: $O(n^2 \cdot 2^n)$
                 </div>
                 <div className="text-xs space-y-1 pt-2 border-t border-brand-border">
-                  <span className="font-bold block text-brand-text">Optimal Stop Order:</span>
+                  <span className="font-medium block text-brand-text">Optimal Stop Order:</span>
                   {tspExact.ordered_points.map((p, idx) => (
-                    <div key={p.id} className="text-brand-text-muted">
+                    <div key={p.id} className="text-brand-text-muted text-[11px]">
                       {idx + 1}. {p.label}
                     </div>
                   ))}
@@ -345,24 +345,24 @@ export const AlgorithmLabPage: React.FC = () => {
               </div>
 
               {/* 2-Opt Local Search Card */}
-              <div className="p-5 bg-brand-surface/20 rounded-2xl border border-brand-border space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-brand-surface text-brand-text px-2 py-0.5 rounded">
+              <div className="p-4 bg-brand-surface rounded-md border border-brand-border space-y-2.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wider bg-brand-card border border-brand-border text-brand-text px-2 py-0.5 rounded">
                   Polynomial Approximation
                 </span>
-                <h3 className="text-base font-bold text-brand-text">Nearest-Neighbor + 2-Opt</h3>
-                <div className="text-3xl font-extrabold text-brand-text font-mono">
+                <h3 className="text-sm font-semibold text-brand-text">Nearest-Neighbor + 2-Opt</h3>
+                <div className="text-2xl font-bold text-brand-text font-mono tracking-tight">
                   {tspApprox.total_distance_km} km
                 </div>
-                <div className="text-xs text-brand-text-muted">
+                <div className="text-[11px] text-brand-text-muted">
                   Runtime: {tspApprox.elapsed_microseconds} µs &bull; Heuristic Swaps: $O(n^2)$
                 </div>
-                <div className="p-2 bg-brand-background rounded-lg text-xs font-semibold text-brand-text">
-                  Approximation Ratio &rho; = (approx_cost / exact_cost) = {tspExact.approximation_ratio}
+                <div className="p-2 bg-brand-card rounded border border-brand-border text-xs font-medium text-brand-text">
+                  Approximation Ratio &rho; = {tspExact.approximation_ratio}
                 </div>
                 <div className="text-xs space-y-1 pt-2 border-t border-brand-border">
-                  <span className="font-bold block text-brand-text">2-Opt Stop Order:</span>
+                  <span className="font-medium block text-brand-text">2-Opt Stop Order:</span>
                   {tspApprox.ordered_points.map((p, idx) => (
-                    <div key={p.id} className="text-brand-text-muted">
+                    <div key={p.id} className="text-brand-text-muted text-[11px]">
                       {idx + 1}. {p.label}
                     </div>
                   ))}

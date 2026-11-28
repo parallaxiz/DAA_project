@@ -39,29 +39,28 @@ export const CookieBanner: React.FC = () => {
     <div
       role="region"
       aria-label="Cookie and Privacy Consent"
-      className="fixed bottom-4 left-4 right-4 md:left-8 md:max-w-xl z-50 bg-brand-card/95 backdrop-blur-md p-6 rounded-2xl shadow-2xl border border-brand-border animate-in fade-in slide-in-from-bottom-4"
+      className="fixed bottom-4 left-4 right-4 md:left-8 md:max-w-lg z-50 bg-brand-card p-5 rounded-lg shadow-md border border-brand-border text-brand-text"
     >
       <div className="flex items-start space-x-3">
-        <Cookie className="w-6 h-6 text-brand-primary flex-shrink-0 mt-0.5" />
+        <Cookie className="w-5 h-5 text-brand-text-muted flex-shrink-0 mt-0.5" />
         <div className="flex-1">
-          <h2 className="text-base font-bold text-brand-text mb-1">
+          <h2 className="text-sm font-semibold text-brand-text mb-1">
             Privacy &amp; Cookie Consent
           </h2>
-          <p className="text-xs text-brand-text-muted leading-relaxed mb-4">
-            CampusConnect uses strictly essential local storage for authentication and UI preferences,
-            plus optional privacy-friendly anonymous analytics (GA4/GTM) to optimize university transit
-            routes. We never track or sell personal data.
+          <p className="text-xs text-brand-text-muted leading-relaxed mb-3">
+            CampusConnect uses strictly essential local storage for authentication, plus optional
+            anonymized analytics to optimize transit corridors. No personal data is ever sold.
           </p>
 
           {showCustomize && (
-            <div className="bg-brand-surface/30 p-3 rounded-lg mb-4 space-y-2 border border-brand-border text-xs">
+            <div className="bg-brand-surface p-2.5 rounded-md mb-3 space-y-2 border border-brand-border text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-brand-text">Essential Cookies</span>
-                <span className="text-brand-text-muted">Always Active</span>
+                <span className="font-medium text-brand-text">Essential Storage</span>
+                <span className="text-[11px] text-brand-text-muted">Required</span>
               </div>
               <div className="flex items-center justify-between">
-                <label htmlFor="analytics-consent" className="font-semibold text-brand-text cursor-pointer">
-                  Anonymized Analytics (GA4 / GTM)
+                <label htmlFor="analytics-consent" className="font-medium text-brand-text cursor-pointer">
+                  Anonymized Analytics
                 </label>
                 <input
                   id="analytics-consent"
@@ -79,19 +78,19 @@ export const CookieBanner: React.FC = () => {
               <>
                 <button
                   onClick={handleAcceptAll}
-                  className="px-4 py-2 bg-brand-primary text-brand-text text-xs font-bold rounded-lg shadow hover:bg-brand-primary-hover transition-colors min-h-[44px]"
+                  className="px-3.5 py-1.5 bg-brand-primary text-white text-xs font-medium rounded-md hover:bg-brand-primary-hover transition-colors min-h-[44px]"
                 >
                   Accept All
                 </button>
                 <button
                   onClick={handleRejectAll}
-                  className="px-4 py-2 bg-brand-surface/60 text-brand-text text-xs font-semibold rounded-lg hover:bg-brand-surface transition-colors min-h-[44px]"
+                  className="px-3.5 py-1.5 bg-brand-surface text-brand-text text-xs font-medium rounded-md hover:bg-brand-surface/80 border border-brand-border transition-colors min-h-[44px]"
                 >
                   Essential Only
                 </button>
                 <button
                   onClick={() => setShowCustomize(true)}
-                  className="text-xs text-brand-text-muted hover:text-brand-text underline px-2 py-1 min-h-[44px] flex items-center"
+                  className="text-xs text-brand-text-muted hover:text-brand-text px-2 py-1 min-h-[44px] flex items-center"
                 >
                   Customize
                 </button>
@@ -100,13 +99,13 @@ export const CookieBanner: React.FC = () => {
               <>
                 <button
                   onClick={handleSaveCustom}
-                  className="px-4 py-2 bg-brand-primary text-brand-text text-xs font-bold rounded-lg shadow hover:bg-brand-primary-hover transition-colors min-h-[44px]"
+                  className="px-3.5 py-1.5 bg-brand-primary text-white text-xs font-medium rounded-md hover:bg-brand-primary-hover transition-colors min-h-[44px]"
                 >
                   Save Preferences
                 </button>
                 <button
                   onClick={() => setShowCustomize(false)}
-                  className="px-3 py-2 text-xs text-brand-text-muted hover:text-brand-text min-h-[44px]"
+                  className="px-3 py-1.5 text-xs text-brand-text-muted hover:text-brand-text min-h-[44px]"
                 >
                   Back
                 </button>

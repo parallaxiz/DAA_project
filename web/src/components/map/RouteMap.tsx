@@ -28,7 +28,7 @@ const RouteBoundsHandler: React.FC<{ positions: [number, number][] }> = ({ posit
 };
 
 const createWaypointIcon = (index: number, isLast: boolean) => {
-  const bg = isLast ? '#FF7171' : index === 0 ? '#9FA0FF' : '#D5E8E6';
+  const bg = isLast ? '#DC2626' : index === 0 ? '#2563EB' : '#0D9488';
   const label = isLast ? 'VIT' : index === 0 ? 'START' : `${index}`;
 
   return L.divIcon({
@@ -36,23 +36,24 @@ const createWaypointIcon = (index: number, isLast: boolean) => {
     html: `
       <div style="
         background-color: ${bg};
-        color: #1F2040;
-        font-weight: 800;
-        font-size: 11px;
-        width: 30px;
-        height: 30px;
+        color: #FFFFFF;
+        font-weight: 700;
+        font-size: 10px;
+        letter-spacing: 0.02em;
+        width: 26px;
+        height: 26px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.25);
         border: 2px solid #FFFFFF;
       ">
         ${label}
       </div>
     `,
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
   });
 };
 
@@ -70,7 +71,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({ waypoints, height = '400px' 
     return (
       <div
         style={{ height }}
-        className="w-full flex items-center justify-center bg-brand-surface/20 rounded-2xl border border-brand-border text-brand-text-muted"
+        className="w-full flex items-center justify-center bg-brand-surface rounded-md border border-brand-border text-brand-text-muted text-sm"
       >
         No route waypoints selected.
       </div>
@@ -84,7 +85,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({ waypoints, height = '400px' 
   ];
 
   return (
-    <div className="relative rounded-2xl overflow-hidden shadow-md border border-brand-border">
+    <div className="relative rounded-md overflow-hidden border border-brand-border shadow-sm">
       <div style={{ height }}>
         <MapContainer center={center} zoom={12} scrollWheelZoom={false} className="w-full h-full">
           <RouteBoundsHandler positions={positions} />
@@ -99,11 +100,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({ waypoints, height = '400px' 
           {/* Polyline connecting stops */}
           <Polyline
             positions={positions}
-            pathOptions={{ color: '#9FA0FF', weight: 5, opacity: 0.85, dashArray: '1, 8' }}
-          />
-          <Polyline
-            positions={positions}
-            pathOptions={{ color: '#8889FF', weight: 3, opacity: 0.95 }}
+            pathOptions={{ color: '#2563EB', weight: 4, opacity: 0.8 }}
           />
 
           {/* Waypoint Markers */}
@@ -114,12 +111,12 @@ export const RouteMap: React.FC<RouteMapProps> = ({ waypoints, height = '400px' 
             return (
               <Marker key={`${pt.id}-${idx}`} position={[pt.lat, pt.lng]} icon={icon}>
                 <Popup>
-                  <div className="text-xs p-1 text-[#1F2040]">
-                    <div className="font-bold text-sm">
+                  <div className="text-xs p-1 text-slate-800">
+                    <div className="font-semibold text-xs">
                       {isLast ? 'Final Destination' : idx === 0 ? 'Driver Departure' : `Stop #${idx}`}
                     </div>
-                    <div>{pt.label || 'Pickup Location'}</div>
-                    <div className="text-gray-500 font-mono text-[10px]">
+                    <div className="text-slate-600 mt-0.5">{pt.label || 'Pickup Location'}</div>
+                    <div className="text-slate-400 font-mono text-[10px] mt-0.5">
                       {pt.lat.toFixed(4)}, {pt.lng.toFixed(4)}
                     </div>
                   </div>

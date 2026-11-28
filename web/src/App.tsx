@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './context/AuthContext.js';
 import { ThemeProvider } from './context/ThemeContext.js';
@@ -58,6 +58,8 @@ export const App: React.FC = () => {
                     <Route path="/schedules" element={<ScheduleEditorPage />} />
                     <Route path="/traffic" element={<GateTrafficPage />} />
                     <Route path="/algo-lab" element={<AlgorithmLabPage />} />
+                    <Route path="/algorithms" element={<Navigate to="/algo-lab" replace />} />
+                    <Route path="/pools" element={<Navigate to="/find-pool" replace />} />
                     <Route path="/demo" element={<DemoPage />} />
                     <Route path="/contact" element={<ContactPage />} />
                     <Route path="/privacy" element={<PrivacyPage />} />

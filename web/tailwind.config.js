@@ -11,6 +11,7 @@ export default {
         brand: {
           primary: 'var(--brand-primary)',
           'primary-hover': 'var(--brand-primary-hover)',
+          'primary-fg': 'var(--brand-primary-fg)',
           surface: 'var(--brand-surface)',
           background: 'var(--brand-background)',
           danger: 'var(--brand-danger)',

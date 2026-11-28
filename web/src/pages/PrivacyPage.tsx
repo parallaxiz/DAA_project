@@ -12,25 +12,25 @@ export const PrivacyPage: React.FC = () => {
         canonicalPath="/privacy"
       />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div>
-          <span className="text-xs font-bold text-brand-primary uppercase tracking-wider">
+          <span className="text-xs font-semibold text-brand-primary uppercase tracking-wider">
             Legal &amp; Privacy Transparency
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-text mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-brand-text mt-0.5">
             Privacy Policy
           </h1>
-          <p className="text-xs text-brand-text-muted mt-1">
+          <p className="text-xs text-brand-text-muted mt-0.5">
             Effective Date: November 2026 &bull; Maintained by {siteConfig.legalEntity}
           </p>
         </div>
 
         {/* Visible Non-Lawyer Reviewed Alert */}
-        <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 rounded-2xl flex items-start space-x-3 text-xs">
-          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-          <div className="text-brand-text space-y-1">
-            <span className="font-bold block">Academic Disclaimer &amp; Legal Notice:</span>
-            <p>
+        <div className="p-3.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-md flex items-start space-x-2.5 text-xs">
+          <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="text-brand-text space-y-0.5">
+            <span className="font-semibold block">Academic Disclaimer &amp; Legal Notice:</span>
+            <p className="text-brand-text-muted">
               This document is prepared by student developer <strong>{siteConfig.legalEntity}</strong> for the
               Design and Analysis of Algorithms course at VIT Pune. <em>These terms are not reviewed by an attorney.</em>{' '}
               CampusConnect is strictly an educational student project and not a commercial transportation
@@ -39,9 +39,9 @@ export const PrivacyPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-brand-card p-8 rounded-2xl border border-brand-border shadow-sm space-y-6 text-sm text-brand-text leading-relaxed">
-          <section className="space-y-2">
-            <h2 className="text-base font-bold text-brand-text">1. Information We Collect</h2>
+        <div className="bg-brand-card p-6 rounded-md border border-brand-border space-y-5 text-xs text-brand-text leading-relaxed">
+          <section className="space-y-1.5">
+            <h2 className="text-sm font-semibold text-brand-text">1. Information We Collect</h2>
             <p className="text-brand-text-muted">
               CampusConnect operates with data minimization principles. We collect only what is strictly
               necessary to demonstrate carpool matching algorithms:

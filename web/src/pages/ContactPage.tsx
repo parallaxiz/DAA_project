@@ -69,30 +69,30 @@ export const ContactPage: React.FC = () => {
         canonicalPath="/contact"
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold text-brand-primary uppercase tracking-wider">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div>
+          <span className="text-xs font-semibold text-brand-primary uppercase tracking-wider">
             Inquiries &amp; Academic Feedback
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-text mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-brand-text mt-0.5">
             Contact Project Maintainer
           </h1>
-          <p className="text-xs text-brand-text-muted mt-2">
+          <p className="text-xs text-brand-text-muted mt-0.5 max-w-2xl">
             Have questions about the DAA algorithmic implementation or suggestions for VIT Pune
             transit routing? Send a direct note to Ved.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Contact Details Card */}
-          <div className="bg-brand-card p-6 rounded-2xl border border-brand-border shadow-sm space-y-6">
+          <div className="bg-brand-card p-5 rounded-md border border-brand-border space-y-4">
             <div>
-              <h2 className="text-base font-bold text-brand-text mb-4">Maintainer Information</h2>
-              <div className="space-y-4 text-xs text-brand-text-muted">
-                <div className="flex items-start space-x-3">
-                  <Mail className="w-4 h-4 text-brand-primary flex-shrink-0 mt-0.5" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-text mb-3">Maintainer Information</h2>
+              <div className="space-y-3 text-xs text-brand-text-muted">
+                <div className="flex items-start space-x-2.5">
+                  <Mail className="w-3.5 h-3.5 text-brand-primary flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-brand-text block">Direct Email</span>
+                    <span className="font-medium text-brand-text block">Direct Email</span>
                     <a
                       href={`mailto:${siteConfig.contactEmail}`}
                       className="text-brand-primary hover:underline"
@@ -102,39 +102,39 @@ export const ContactPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-start space-x-3">
-                  <MapPin className="w-4 h-4 text-brand-primary flex-shrink-0 mt-0.5" />
+                <div className="flex items-start space-x-2.5">
+                  <MapPin className="w-3.5 h-3.5 text-brand-primary flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-brand-text block">Campus Location</span>
+                    <span className="font-medium text-brand-text block">Campus Location</span>
                     <span>{siteConfig.address.full}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-brand-border text-xs text-brand-text-muted leading-relaxed">
+            <div className="pt-3 border-t border-brand-border text-[11px] text-brand-text-muted leading-relaxed">
               <strong className="text-brand-text block mb-1">Academic Project Notice:</strong>
               {siteConfig.academicDisclaimer}
             </div>
           </div>
 
           {/* Contact Form */}
-          <div className="md:col-span-2 bg-brand-card p-8 rounded-2xl border border-brand-border shadow-sm">
+          <div className="md:col-span-2 bg-brand-card p-5 rounded-md border border-brand-border">
             {submitSuccess && (
-              <div className="mb-6 p-4 bg-emerald-100 dark:bg-emerald-950/40 border border-emerald-400 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2 animate-in fade-in">
-                <CheckCircle className="w-5 h-5 flex-shrink-0" />
+              <div className="mb-4 p-3 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-md text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2">
+                <CheckCircle className="w-4 h-4 flex-shrink-0 text-emerald-600" />
                 <span>{submitSuccess}</span>
               </div>
             )}
 
             {submitError && (
-              <div className="mb-6 p-4 bg-brand-danger/15 border border-brand-danger rounded-xl text-brand-danger text-xs flex items-center space-x-2 animate-in fade-in">
-                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800 rounded-md text-red-800 dark:text-red-300 text-xs flex items-center space-x-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-600" />
                 <span>{submitError}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
               {/* Spam Honeypot: Hidden from human users via CSS */}
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="website">Website (Leave Blank)</label>
@@ -148,7 +148,7 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="name" className="block text-xs font-bold text-brand-text uppercase mb-1">
+                <label htmlFor="name" className="block text-xs font-semibold text-brand-text uppercase mb-1">
                   Your Full Name <span className="text-brand-danger">*</span>
                 </label>
                 <input
@@ -158,7 +158,7 @@ export const ContactPage: React.FC = () => {
                   aria-required="true"
                   {...register('name')}
                   placeholder="e.g. Aarav Sharma"
-                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border bg-brand-background text-brand-text text-sm focus:ring-2 focus:ring-brand-primary min-h-[44px]"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-brand-border bg-brand-background text-brand-text text-xs focus:ring-1 focus:ring-brand-primary min-h-[44px]"
                 />
                 {errors.name && (
                   <span className="text-brand-danger text-xs mt-1 block">{errors.name.message}</span>
@@ -166,7 +166,7 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-xs font-bold text-brand-text uppercase mb-1">
+                <label htmlFor="email" className="block text-xs font-semibold text-brand-text uppercase mb-1">
                   Email Address <span className="text-brand-danger">*</span>
                 </label>
                 <input
@@ -176,7 +176,7 @@ export const ContactPage: React.FC = () => {
                   aria-required="true"
                   {...register('email')}
                   placeholder="e.g. aarav@student.vit.edu"
-                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border bg-brand-background text-brand-text text-sm focus:ring-2 focus:ring-brand-primary min-h-[44px]"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-brand-border bg-brand-background text-brand-text text-xs focus:ring-1 focus:ring-brand-primary min-h-[44px]"
                 />
                 {errors.email && (
                   <span className="text-brand-danger text-xs mt-1 block">{errors.email.message}</span>
@@ -184,16 +184,16 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-xs font-bold text-brand-text uppercase mb-1">
+                <label htmlFor="message" className="block text-xs font-semibold text-brand-text uppercase mb-1">
                   Your Message or Feedback <span className="text-brand-danger">*</span>
                 </label>
                 <textarea
                   id="message"
-                  rows={5}
+                  rows={4}
                   aria-required="true"
                   {...register('message')}
                   placeholder="Write your inquiry, routing suggestion, or algorithm question..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border bg-brand-background text-brand-text text-sm focus:ring-2 focus:ring-brand-primary"
+                  className="w-full px-2.5 py-1.5 rounded-md border border-brand-border bg-brand-background text-brand-text text-xs focus:ring-1 focus:ring-brand-primary"
                 ></textarea>
                 {errors.message && (
                   <span className="text-brand-danger text-xs mt-1 block">{errors.message.message}</span>
@@ -203,9 +203,9 @@ export const ContactPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 bg-brand-primary text-brand-text font-bold rounded-xl shadow hover:bg-brand-primary-hover disabled:opacity-50 transition-colors flex items-center justify-center space-x-2 min-h-[48px]"
+                className="w-full py-2 bg-brand-primary text-white font-medium rounded-md hover:bg-brand-primary-hover disabled:opacity-40 transition-colors flex items-center justify-center space-x-1.5 min-h-[44px] text-xs"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-3.5 h-3.5" />
                 <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
               </button>
             </form>

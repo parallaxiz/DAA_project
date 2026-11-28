@@ -95,10 +95,10 @@ export const MyRidesPage: React.FC = () => {
         )}
 
         {/* Tab switch */}
-        <div className="flex space-x-2 border-b border-brand-border">
+        <div className="flex space-x-4 border-b border-brand-border">
           <button
             onClick={() => setActiveTab('driver')}
-            className={`pb-3 px-4 text-sm font-bold border-b-2 transition-colors min-h-[44px] ${
+            className={`pb-2.5 px-2 text-xs font-semibold border-b-2 transition-colors min-h-[44px] ${
               activeTab === 'driver'
                 ? 'border-brand-primary text-brand-primary'
                 : 'border-transparent text-brand-text-muted hover:text-brand-text'
@@ -108,7 +108,7 @@ export const MyRidesPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('rider')}
-            className={`pb-3 px-4 text-sm font-bold border-b-2 transition-colors min-h-[44px] ${
+            className={`pb-2.5 px-2 text-xs font-semibold border-b-2 transition-colors min-h-[44px] ${
               activeTab === 'rider'
                 ? 'border-brand-primary text-brand-primary'
                 : 'border-transparent text-brand-text-muted hover:text-brand-text'
@@ -119,43 +119,43 @@ export const MyRidesPage: React.FC = () => {
         </div>
 
         {loading ? (
-          <div className="py-20 text-center text-sm font-semibold text-brand-text-muted">
+          <div className="py-16 text-center text-xs text-brand-text-muted">
             Loading your rides...
           </div>
         ) : activeTab === 'driver' ? (
           drivenPools.length === 0 ? (
-            <div className="py-16 text-center bg-brand-card rounded-2xl border border-brand-border p-6">
-              <Car className="w-10 h-10 text-brand-primary mx-auto mb-2 opacity-50" />
-              <p className="text-sm font-bold text-brand-text">No active carpools as driver</p>
+            <div className="py-16 text-center bg-brand-card rounded-md border border-brand-border p-6">
+              <Car className="w-10 h-10 text-brand-text-muted mx-auto mb-2 opacity-50" />
+              <p className="text-sm font-semibold text-brand-text">No active carpools as driver</p>
               <p className="text-xs text-brand-text-muted mt-1">
                 You haven't created any carpools yet. Offer an empty seat from your neighborhood to
                 campus!
               </p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {drivenPools.map((pool) => (
                 <div
                   key={pool.id}
-                  className="bg-brand-card rounded-2xl border border-brand-border p-6 shadow-sm space-y-4"
+                  className="bg-brand-card rounded-md border border-brand-border p-5 space-y-3.5"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-brand-border pb-3">
                     <div>
                       <div className="flex items-center space-x-2">
-                        <span className="bg-brand-surface text-brand-text text-xs font-bold px-2 py-0.5 rounded">
+                        <span className="bg-brand-surface text-brand-text text-[11px] font-medium px-2 py-0.5 rounded border border-brand-border">
                           {pool.status.toUpperCase()}
                         </span>
-                        <span className="text-xs text-brand-text-muted">
+                        <span className="text-[11px] text-brand-text-muted">
                           Departure: {new Date(pool.departure_time).toLocaleString()}
                         </span>
                       </div>
-                      <h2 className="text-base font-bold text-brand-text mt-1">
+                      <h2 className="text-sm font-semibold text-brand-text mt-1">
                         Seats Left: {pool.seats_available}
                       </h2>
                     </div>
                     <button
                       onClick={() => handleCompleteRide(pool.id)}
-                      className="px-3 py-1.5 bg-brand-surface text-brand-text text-xs font-bold rounded-lg hover:bg-brand-surface/70 transition-colors w-fit min-h-[44px]"
+                      className="px-2.5 py-1 bg-brand-surface text-brand-text text-xs font-medium rounded-md hover:bg-brand-surface/80 border border-brand-border transition-colors w-fit min-h-[36px]"
                     >
                       Mark Completed
                     </button>
@@ -163,7 +163,7 @@ export const MyRidesPage: React.FC = () => {
 
                   {/* Rider Membership Requests */}
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-brand-text mb-2">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-text mb-2">
                       Rider Requests &amp; Passengers
                     </h3>
                     {pool.members && pool.members.length > 0 ? (
@@ -171,20 +171,20 @@ export const MyRidesPage: React.FC = () => {
                         {pool.members.map((mem: any) => (
                           <div
                             key={mem.rider_id}
-                            className="p-3 bg-brand-surface/30 rounded-xl border border-brand-border flex items-center justify-between text-xs"
+                            className="p-2.5 bg-brand-surface rounded-md border border-brand-border flex items-center justify-between text-xs"
                           >
                             <div className="flex items-center space-x-2">
-                              <User className="w-4 h-4 text-brand-primary" />
-                              <span className="font-bold text-brand-text">
+                              <User className="w-3.5 h-3.5 text-brand-primary" />
+                              <span className="font-semibold text-xs text-brand-text">
                                 {mem.rider?.full_name || 'Student Rider'}
                               </span>
                               <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] uppercase font-bold ${
+                                className={`px-1.5 py-0.5 rounded text-[10px] uppercase font-semibold ${
                                   mem.status === 'accepted'
-                                    ? 'bg-emerald-100 text-emerald-800'
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                                     : mem.status === 'declined'
-                                    ? 'bg-rose-100 text-rose-800'
-                                    : 'bg-amber-100 text-amber-800'
+                                    ? 'bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800'
+                                    : 'bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
                                 }`}
                               >
                                 {mem.status}
@@ -192,17 +192,17 @@ export const MyRidesPage: React.FC = () => {
                             </div>
 
                             {mem.status === 'requested' && (
-                              <div className="flex space-x-2">
+                              <div className="flex space-x-1.5">
                                 <button
                                   onClick={() => handleMemberDecision(pool.id, mem.rider_id, 'accepted')}
-                                  className="px-2.5 py-1 bg-brand-primary text-brand-text font-bold rounded hover:bg-brand-primary-hover flex items-center space-x-1 min-h-[36px]"
+                                  className="px-2.5 py-1 bg-brand-primary text-white font-medium text-xs rounded-md hover:bg-brand-primary-hover flex items-center space-x-1 min-h-[36px]"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                   <span>Accept</span>
                                 </button>
                                 <button
                                   onClick={() => handleMemberDecision(pool.id, mem.rider_id, 'declined')}
-                                  className="px-2.5 py-1 bg-brand-surface text-brand-danger font-bold rounded hover:bg-brand-danger/10 flex items-center space-x-1 min-h-[36px]"
+                                  className="px-2.5 py-1 bg-brand-surface text-brand-danger font-medium text-xs rounded-md hover:bg-red-50 dark:hover:bg-red-950/20 border border-brand-border flex items-center space-x-1 min-h-[36px]"
                                 >
                                   <X className="w-3.5 h-3.5" />
                                   <span>Decline</span>
@@ -223,9 +223,9 @@ export const MyRidesPage: React.FC = () => {
             </div>
           )
         ) : joinedRides.length === 0 ? (
-          <div className="py-16 text-center bg-brand-card rounded-2xl border border-brand-border p-6">
+          <div className="py-16 text-center bg-brand-card rounded-md border border-brand-border p-6">
             <User className="w-10 h-10 text-brand-primary mx-auto mb-2 opacity-50" />
-            <p className="text-sm font-bold text-brand-text">No joined carpools</p>
+            <p className="text-sm font-semibold text-brand-text">No joined carpools</p>
             <p className="text-xs text-brand-text-muted mt-1">
               Browse the Find a Pool page to book a seat on student carpools.
             </p>
@@ -235,7 +235,7 @@ export const MyRidesPage: React.FC = () => {
             {joinedRides.map((ride, idx) => (
               <div
                 key={idx}
-                className="bg-brand-card rounded-2xl border border-brand-border p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-brand-card rounded-md border border-brand-border p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center space-x-2">

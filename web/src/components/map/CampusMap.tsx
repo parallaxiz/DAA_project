@@ -28,40 +28,40 @@ const createMarkerIcon = (color: string, label: string, isCampus = false) => {
       <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer;">
         <div style="
           background-color: ${color};
-          color: #1F2040;
-          font-weight: 800;
+          color: #ffffff;
+          font-weight: 600;
           font-size: 11px;
-          width: ${isCampus ? '36px' : '28px'};
-          height: ${isCampus ? '36px' : '28px'};
+          width: ${isCampus ? '32px' : '26px'};
+          height: ${isCampus ? '32px' : '26px'};
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-          border: 2px solid #FFFFFF;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+          border: 1.5px solid #FFFFFF;
         ">
           ${label}
         </div>
         <div style="
           width: 0; 
           height: 0; 
-          border-left: 6px solid transparent;
-          border-right: 6px solid transparent;
-          border-top: 8px solid ${color};
+          border-left: 5px solid transparent;
+          border-right: 5px solid transparent;
+          border-top: 6px solid ${color};
           margin-top: -2px;
         "></div>
       </div>
     `,
-    iconSize: [36, 42],
-    iconAnchor: [18, 42],
-    popupAnchor: [0, -38],
+    iconSize: [32, 38],
+    iconAnchor: [16, 38],
+    popupAnchor: [0, -34],
   });
 };
 
-const campusIcon = createMarkerIcon('#FF7171', 'VIT', true);
-const driverIcon = createMarkerIcon('#9FA0FF', '🚗');
-const riderIcon = createMarkerIcon('#D5E8E6', '👤');
-const simulatedIcon = createMarkerIcon('#FFA940', '🤖');
+const campusIcon = createMarkerIcon('#DC2626', 'VIT', true);
+const driverIcon = createMarkerIcon('#2563EB', '🚗');
+const riderIcon = createMarkerIcon('#0D9488', '👤');
+const simulatedIcon = createMarkerIcon('#D97706', '🤖');
 
 interface LiveLocationData {
   user_id: string;
@@ -227,10 +227,10 @@ export const CampusMap: React.FC<{ height?: string }> = ({ height = '500px' }) =
   };
 
   return (
-    <div className="relative rounded-2xl overflow-hidden shadow-lg border border-brand-border bg-brand-card">
+    <div className="relative rounded-md overflow-hidden border border-brand-border bg-brand-card">
       {/* Map Control Bar Overlay */}
-      <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto bg-brand-card/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-brand-border shadow-md flex items-center space-x-2 text-xs font-semibold text-brand-text">
+      <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2.5 pointer-events-none">
+        <div className="pointer-events-auto bg-brand-card/95 backdrop-blur-sm px-2.5 py-1 rounded-md border border-brand-border shadow-xs flex items-center space-x-2 text-xs font-medium text-brand-text">
           <span className="flex h-2 w-2 relative">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -241,21 +241,21 @@ export const CampusMap: React.FC<{ height?: string }> = ({ height = '500px' }) =
         {user && (
           <button
             onClick={handleToggleSharing}
-            className={`pointer-events-auto flex items-center space-x-2 px-3 py-1.5 rounded-xl text-xs font-bold shadow-md transition-colors min-h-[44px] ${
+            className={`pointer-events-auto flex items-center space-x-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors min-h-[44px] ${
               isSharingLocation
-                ? 'bg-brand-primary text-brand-text hover:bg-brand-primary-hover ring-2 ring-emerald-400'
-                : 'bg-brand-card/90 backdrop-blur-md text-brand-text border border-brand-border hover:bg-brand-surface/60'
+                ? 'bg-brand-primary text-white hover:bg-brand-primary-hover ring-1 ring-emerald-500'
+                : 'bg-brand-card/95 backdrop-blur-sm text-brand-text border border-brand-border hover:bg-brand-surface'
             }`}
             aria-pressed={isSharingLocation}
           >
             {isSharingLocation ? (
               <>
-                <Radio className="w-4 h-4 text-emerald-600 animate-pulse" />
+                <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
                 <span>Live GPS Active</span>
               </>
             ) : (
               <>
-                <Navigation className="w-4 h-4 text-brand-primary" />
+                <Navigation className="w-3.5 h-3.5 text-brand-primary" />
                 <span>Share My Location</span>
               </>
             )}
@@ -333,7 +333,7 @@ export const CampusMap: React.FC<{ height?: string }> = ({ height = '500px' }) =
             <Circle
               center={[currentPosition.lat, currentPosition.lng]}
               radius={250}
-              pathOptions={{ color: '#9FA0FF', fillColor: '#9FA0FF', fillOpacity: 0.2 }}
+              pathOptions={{ color: '#2563EB', fillColor: '#2563EB', fillOpacity: 0.15 }}
             />
           )}
         </MapContainer>
@@ -343,23 +343,23 @@ export const CampusMap: React.FC<{ height?: string }> = ({ height = '500px' }) =
       <div className="px-4 py-2 bg-brand-surface/40 border-t border-brand-border flex flex-wrap items-center justify-between text-xs text-brand-text-muted gap-2">
         <div className="flex items-center space-x-4">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF7171] inline-block"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626] inline-block"></span>
             VIT Campus
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#9FA0FF] inline-block"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] inline-block"></span>
             Drivers
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#D5E8E6] inline-block"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#0D9488] inline-block"></span>
             Riders
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FFA940] inline-block"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] inline-block"></span>
             Simulated Demo
           </span>
         </div>
-        <span className="italic text-[11px]">{mapboxToken ? 'Mapbox' : 'OpenStreetMap'} &bull; Supabase Realtime</span>
+        <span className="text-[11px]">{mapboxToken ? 'Mapbox' : 'OpenStreetMap'} &bull; Supabase Realtime</span>
       </div>
     </div>
   );
