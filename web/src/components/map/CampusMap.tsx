@@ -79,7 +79,7 @@ interface LiveLocationData {
 }
 
 export const CampusMap: React.FC<{ height?: string }> = ({ height = '500px' }) => {
-  const { user, isDriver } = useAuth();
+  const { user, isDriver, getAuthHeaders } = useAuth();
   const { theme } = useTheme();
   const [locations, setLocations] = useState<LiveLocationData[]>([]);
   const [isSharingLocation, setIsSharingLocation] = useState(false);
@@ -187,11 +187,12 @@ export const CampusMap: React.FC<{ height?: string }> = ({ height = '500px' }) =
           setCurrentPosition({ lat, lng });
 
           try {
+            const authHeaders = await getAuthHeaders();
             await fetch('/api/location/ping', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                Authorization: `Bearer ${localStorage.getItem('campusconnect_token') || 'demo-admin-token'}`,
+                ...authHeaders,
               },
               body: JSON.stringify({ lat, lng, heading }),
             });

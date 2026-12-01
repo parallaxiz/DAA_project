@@ -1,29 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Car,
-  Users,
-  Compass,
   ArrowRight,
   TrendingDown,
   Zap,
   MapPin,
   Clock,
   Coins,
-  ShieldAlert,
+  Navigation,
 } from 'lucide-react';
 import { SEO } from '../components/common/SEO.js';
 import { CampusMap } from '../components/map/CampusMap.js';
 import { RouteMap } from '../components/map/RouteMap.js';
+import { MapPicker, PickedPoint } from '../components/map/MapPicker.js';
 import { useAuth } from '../context/AuthContext.js';
 import { PoolMatchingResponse } from '@campusconnect/shared/types';
 import { trackEvent } from '../lib/analytics.js';
 
 export const DashboardPage: React.FC = () => {
-  const { user, profile, isDriver, isAdmin } = useAuth();
+  const { user, profile, isDriver } = useAuth();
+  const navigate = useNavigate();
   const [matchResult, setMatchResult] = useState<PoolMatchingResponse | null>(null);
   const [matchingLoading, setMatchingLoading] = useState(false);
-  const [poolsCount, setPoolsCount] = useState<number>(14);
+  const [poolsCount] = useState<number>(14);
+  const [showOriginPicker, setShowOriginPicker] = useState(false);
+  const [corridorDetourKm, setCorridorDetourKm] = useState<number>(4.5);
+  const [driverOrigin, setDriverOrigin] = useState<PickedPoint>({
+    lat: profile?.home_lat ? Number(profile.home_lat) : 18.5074,
+    lng: profile?.home_lng ? Number(profile.home_lng) : 73.8077,
+    label: profile?.home_label || 'Paud Road, Kothrud',
+  });
 
   useEffect(() => {
     trackEvent('funnel_search', { user_id: user?.id, page: 'dashboard' });
@@ -37,7 +44,12 @@ export const DashboardPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           driver_id: user?.id || '00000000-0000-0000-0000-000000000008',
-          max_radius_km: 10.0,
+          origin_lat: driverOrigin.lat,
+          origin_lng: driverOrigin.lng,
+          origin_label: driverOrigin.label || 'Chosen Start',
+          matching_mode: 'corridor',
+          corridor_max_detour_km: corridorDetourKm,
+          max_radius_km: 12.0,
           max_seats: 3,
           day_of_week: 1, // Monday
         }),
@@ -51,6 +63,24 @@ export const DashboardPage: React.FC = () => {
     } finally {
       setMatchingLoading(false);
     }
+  };
+
+  const handlePublishMatchedPool = () => {
+    if (!matchResult) return;
+    const waypoints = matchResult.recommended_pool.route_waypoints.map((pt, idx) => ({
+      label: pt.label || `Stop ${idx + 1}`,
+      lat: pt.lat,
+      lng: pt.lng,
+      stop_order: idx + 1,
+    }));
+    navigate('/create-pool', {
+      state: {
+        prefillPool: {
+          waypoints,
+          seats_available: Math.max(1, matchResult.recommended_pool.riders.length),
+        },
+      },
+    });
   };
 
   return (
@@ -72,21 +102,29 @@ export const DashboardPage: React.FC = () => {
               Welcome back, {profile?.full_name || 'VIT Commuter'}
             </h1>
             <p className="text-xs text-brand-text-muted mt-0.5">
-              Origin: {profile?.home_label || 'Pune Metropolitan Area'} &bull; Role:{' '}
+              Start: {driverOrigin.label || profile?.home_label || 'Pune Metropolitan Area'} &bull; Role:{' '}
               <span className="font-medium text-brand-text">
                 {isDriver ? 'Vehicle Driver' : 'Commuter Rider'}
               </span>
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowOriginPicker((v) => !v)}
+              className="px-3 py-2 rounded-md bg-brand-card text-brand-text text-xs font-medium border border-brand-border hover:bg-brand-surface transition-colors flex items-center space-x-1.5 min-h-[44px]"
+            >
+              <Navigation className="w-3.5 h-3.5 text-brand-primary" />
+              <span>{showOriginPicker ? 'Hide Start Picker' : 'Pick Start Location'}</span>
+            </button>
             <button
               onClick={runSmartMatching}
               disabled={matchingLoading}
               className="px-3.5 py-2 rounded-md bg-brand-primary text-white text-xs font-medium hover:bg-brand-primary-hover transition-colors flex items-center space-x-1.5 min-h-[44px]"
             >
               <Zap className="w-3.5 h-3.5" />
-              <span>{matchingLoading ? 'Computing Route...' : 'Run 5-Stage Matching'}</span>
+              <span>{matchingLoading ? 'Computing Corridor...' : 'Match Peers On The Way'}</span>
             </button>
             {isDriver && (
               <Link
@@ -99,6 +137,47 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
         </div>
+
+        {/* Interactive Driver Start & Corridor Selector */}
+        {showOriginPicker && (
+          <div className="p-4 bg-brand-card rounded-md border border-brand-border space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-xs font-semibold text-brand-text uppercase tracking-wider flex items-center space-x-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-brand-primary" />
+                  <span>Choose Starting Point &amp; On-The-Way Corridor</span>
+                </h2>
+                <p className="text-[11px] text-brand-text-muted">
+                  Click anywhere on the map to move your start pin. Matching scans commuters along
+                  the dashed corridor to VIT Pune.
+                </p>
+              </div>
+              <div className="flex items-center space-x-2 text-xs">
+                <label htmlFor="detour_select" className="text-brand-text-muted font-medium">
+                  Max Corridor Detour:
+                </label>
+                <select
+                  id="detour_select"
+                  value={corridorDetourKm}
+                  onChange={(e) => setCorridorDetourKm(Number(e.target.value))}
+                  className="px-2 py-1 rounded border border-brand-border bg-brand-background text-brand-text text-xs min-h-[34px]"
+                >
+                  <option value={2.5}>2.5 km (Tight Corridor)</option>
+                  <option value={4.5}>4.5 km (Balanced)</option>
+                  <option value={7.5}>7.5 km (Wide Suburbs)</option>
+                </select>
+              </div>
+            </div>
+            <MapPicker
+              mode="single"
+              value={driverOrigin}
+              onChange={setDriverOrigin}
+              showRouteToCampus={true}
+              markerLabel="START"
+              height="260px"
+            />
+          </div>
+        )}
 
         {/* Real-time KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -151,9 +230,21 @@ export const DashboardPage: React.FC = () => {
                   Optimal Carpool Recommendation (5 DAA Algorithms)
                 </h2>
               </div>
-              <div className="text-[11px] font-mono bg-brand-surface px-2.5 py-1 rounded border border-brand-border text-brand-text-muted">
-                Nearby: {matchResult.metrics.nearby_candidates_found} &bull; Compute:{' '}
-                {matchResult.metrics.route_computation_ms}ms
+              <div className="flex items-center gap-2">
+                <div className="text-[11px] font-mono bg-brand-surface px-2.5 py-1 rounded border border-brand-border text-brand-text-muted">
+                  Corridor: {matchResult.metrics.corridor_candidates_found ?? matchResult.metrics.nearby_candidates_found} &bull; Compute:{' '}
+                  {matchResult.metrics.route_computation_ms}ms
+                </div>
+                {isDriver && (
+                  <button
+                    type="button"
+                    onClick={handlePublishMatchedPool}
+                    className="px-3 py-1.5 rounded-md bg-brand-primary text-white text-xs font-medium hover:bg-brand-primary-hover transition-colors flex items-center space-x-1 min-h-[34px]"
+                  >
+                    <Car className="w-3.5 h-3.5" />
+                    <span>Publish This Route</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -181,7 +272,7 @@ export const DashboardPage: React.FC = () => {
               {/* Matched Riders & Knapsack DP Cost Allocation */}
               <div className="space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-text">
-                  Matched Riders &amp; Fair DP Cost Allocation
+                  Matched Riders Along Way &amp; Fair DP Split
                 </h3>
 
                 <div className="space-y-2">
@@ -199,7 +290,10 @@ export const DashboardPage: React.FC = () => {
                             {r.profile.full_name}
                           </div>
                           <div className="text-[11px] text-brand-text-muted">
-                            {r.profile.department} &bull; Detour: {r.detour_km} km
+                            {r.profile.department} &bull;{' '}
+                            {r.perpendicular_km !== undefined
+                              ? `${r.perpendicular_km} km off route (${r.along_route_pct}% along)`
+                              : `Detour: ${r.detour_km} km`}
                           </div>
                         </div>
                       </div>

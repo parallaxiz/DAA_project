@@ -15,7 +15,7 @@ import { CampusMap } from '../components/map/CampusMap.js';
 import { useAuth } from '../context/AuthContext.js';
 
 export const DemoPage: React.FC = () => {
-  const { user, isAdmin } = useAuth();
+  const { isAdmin, getAuthHeaders } = useAuth();
   const [fakePersonActive, setFakePersonActive] = useState(false);
   const [loading, setLoading] = useState(false);
   const [demoBenchmark, setDemoBenchmark] = useState<any>(null);
@@ -30,11 +30,12 @@ export const DemoPage: React.FC = () => {
     const targetState = !fakePersonActive;
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch('/api/demo/fake-person', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('campusconnect_token') || 'demo-admin-token'}`,
+          ...authHeaders,
         },
         body: JSON.stringify({ spawn: targetState }),
       });
@@ -56,11 +57,12 @@ export const DemoPage: React.FC = () => {
     setInjectionSuccess(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch('/api/demo/inject-gps', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('campusconnect_token') || 'demo-admin-token'}`,
+          ...authHeaders,
         },
         body: JSON.stringify({
           lat: parseFloat(customLat),

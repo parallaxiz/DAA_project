@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.js';
 import { trackEvent } from '../lib/analytics.js';
 
 export const MyRidesPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, getAuthHeaders } = useAuth();
   const [activeTab, setActiveTab] = useState<'driver' | 'rider'>('driver');
   const [drivenPools, setDrivenPools] = useState<any[]>([]);
   const [joinedRides, setJoinedRides] = useState<any[]>([]);
@@ -19,10 +19,9 @@ export const MyRidesPage: React.FC = () => {
   const fetchMyRides = async () => {
     setLoading(true);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch('/api/pools/user/my-rides', {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('campusconnect_token') || 'demo-admin-token'}`,
-        },
+        headers: authHeaders,
       });
       const data = await res.json();
       if (data.success) {
@@ -38,11 +37,12 @@ export const MyRidesPage: React.FC = () => {
 
   const handleMemberDecision = async (poolId: string, riderId: string, status: 'accepted' | 'declined') => {
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`/api/pools/${poolId}/members/${riderId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('campusconnect_token') || 'demo-admin-token'}`,
+          ...authHeaders,
         },
         body: JSON.stringify({ status }),
       });

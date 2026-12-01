@@ -8,6 +8,7 @@ import {
   computeCampusGateFlow,
   sequenceRoute,
   haversineDistanceKm,
+  corridorMetricsKm,
 } from '../index.js';
 import { GeoPoint } from '../../types/index.js';
 
@@ -192,6 +193,19 @@ describe('Algorithm E: Multi-Stop Route Sequencing (Held-Karp DP & 2-Opt)', () =
     expect(res.algorithm).toBe('nearest_neighbor_2opt');
     expect(res.ordered_points.length).toBe(14);
     expect(res.total_distance_km).toBeGreaterThan(0);
+  });
+
+  it('computes corridor detour and progress ratio for on-the-way pickups', () => {
+    // Route: Kothrud (18.5074, 73.8077) -> VIT Pune (18.4636, 73.8682)
+    // Midpoint near Swargate (~18.490, 73.840) should lie closely on corridor
+    const onWay = corridorMetricsKm(18.486, 73.838, 18.5074, 73.8077, 18.4636, 73.8682);
+    const farOff = corridorMetricsKm(18.5913, 73.7389, 18.5074, 73.8077, 18.4636, 73.8682);
+
+    expect(onWay.is_on_corridor).toBe(true);
+    expect(onWay.perpendicular_km).toBeLessThan(1.0);
+    expect(onWay.progress_ratio).toBeGreaterThan(0.2);
+    expect(onWay.progress_ratio).toBeLessThan(0.8);
+    expect(farOff.perpendicular_km).toBeGreaterThan(5.0);
   });
 });
 

@@ -8,6 +8,9 @@ interface AuthContextType {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
+  accessToken: string | null;
+  getAuthHeaders: () => Promise<Record<string, string>>;
+  updateDemoProfile: (patch: Partial<Profile>) => void;
   signInWithGoogle: () => Promise<void>;
   signInAsDemo: (role: 'admin' | 'driver' | 'rider') => void;
   signOut: () => Promise<void>;
@@ -19,10 +22,17 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function getDemoTokenForProfile(profile?: Partial<Profile> | null): string {
+  if (profile?.is_admin) return 'demo-admin-token';
+  if (profile?.is_driver) return 'demo-driver-token';
+  return 'demo-rider-token';
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [demoToken, setDemoToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDemoUser, setIsDemoUser] = useState(false);
 
@@ -34,6 +44,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const parsed = JSON.parse(storedDemo);
         setUser(parsed.user);
         setProfile(parsed.profile);
+        setDemoToken(parsed.accessToken || getDemoTokenForProfile(parsed.profile));
         setIsDemoUser(true);
         setLoading(false);
         return;
@@ -96,6 +107,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signInAsDemo('admin');
       return;
     }
+    localStorage.removeItem('campusconnect_demo_session');
+    setIsDemoUser(false);
+    setDemoToken(null);
     const redirectUrl = `${window.location.origin}/auth/callback`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -115,6 +129,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInAsDemo = (role: 'admin' | 'driver' | 'rider') => {
     const isAdmin = role === 'admin';
     const isDriver = role === 'admin' || role === 'driver';
+    const roleToken = isAdmin
+      ? 'demo-admin-token'
+      : isDriver
+      ? 'demo-driver-token'
+      : 'demo-rider-token';
 
     const demoUser: any = {
       id: isAdmin
@@ -146,16 +165,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setUser(demoUser);
     setProfile(demoProfile);
+    setDemoToken(roleToken);
     setIsDemoUser(true);
     localStorage.setItem(
       'campusconnect_demo_session',
-      JSON.stringify({ user: demoUser, profile: demoProfile })
+      JSON.stringify({ user: demoUser, profile: demoProfile, accessToken: roleToken })
     );
+  };
+
+  const updateDemoProfile = (patch: Partial<Profile>) => {
+    if (!user || !profile) return;
+    const nextProfile: Profile = { ...profile, ...patch };
+    const nextToken = getDemoTokenForProfile(nextProfile);
+    setProfile(nextProfile);
+    setDemoToken(nextToken);
+    localStorage.setItem(
+      'campusconnect_demo_session',
+      JSON.stringify({ user, profile: nextProfile, accessToken: nextToken })
+    );
+  };
+
+  const getAuthHeaders = async (): Promise<Record<string, string>> => {
+    if (session?.access_token) {
+      return { Authorization: `Bearer ${session.access_token}` };
+    }
+    if (!isDemoUser && isSupabaseConfigured) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.access_token) {
+        return { Authorization: `Bearer ${data.session.access_token}` };
+      }
+    }
+    if (isDemoUser && demoToken) {
+      return { Authorization: `Bearer ${demoToken}` };
+    }
+    return {};
   };
 
   const signOut = async () => {
     localStorage.removeItem('campusconnect_demo_session');
     setIsDemoUser(false);
+    setDemoToken(null);
     setUser(null);
     setProfile(null);
     setSession(null);
@@ -165,11 +214,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const refreshProfile = async () => {
-    if (user) {
+    if (user && !isDemoUser) {
       await fetchProfile(user.id);
     }
   };
 
+  const accessToken = session?.access_token || (isDemoUser ? demoToken : null);
   const isAdmin = profile?.is_admin === true || user?.email === 'ved.m136@gmail.com';
   const isDriver = profile?.is_driver === true || isAdmin;
 
@@ -180,6 +230,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         session,
         profile,
         loading,
+        accessToken,
+        getAuthHeaders,
+        updateDemoProfile,
         signInWithGoogle,
         signInAsDemo,
         signOut,

@@ -33,14 +33,23 @@ export async function requireAuth(
   // Development / Demo bypass token for local inspection if keys are not yet configured
   if (
     process.env.NODE_ENV !== 'production' &&
-    (token === 'demo-admin-token' || token === 'demo-rider-token')
+    (token === 'demo-admin-token' || token === 'demo-driver-token' || token === 'demo-rider-token')
   ) {
     const isAdm = token === 'demo-admin-token';
+    const isDrv = token === 'demo-admin-token' || token === 'demo-driver-token';
     req.user = {
-      id: isAdm ? '00000000-0000-0000-0000-000000000001' : '00000000-0000-0000-0000-000000000002',
-      email: isAdm ? 'ved.m136@gmail.com' : 'demo.rider@campusconnect.vit.edu',
+      id: isAdm
+        ? '00000000-0000-0000-0000-000000000001'
+        : isDrv
+        ? '00000000-0000-0000-0000-000000000008'
+        : '00000000-0000-0000-0000-000000000009',
+      email: isAdm
+        ? 'ved.m136@gmail.com'
+        : isDrv
+        ? 'kothrud.driver@campusconnect.vit.edu'
+        : 'kondhwa.rider@campusconnect.vit.edu',
       isAdmin: isAdm,
-      isDriver: isAdm,
+      isDriver: isDrv,
     };
     return next();
   }

@@ -115,5 +115,42 @@ describe('CampusConnect Express API Integration Tests', () => {
 
     expect(res.status).toBe(401);
   });
+
+  it('POST /api/pools enforces 403 Forbidden for non-driver rider token', async () => {
+    const res = await request(app)
+      .post('/api/pools')
+      .set('Authorization', 'Bearer demo-rider-token')
+      .send({
+        departure_time: new Date().toISOString(),
+        seats_available: 3,
+        waypoints: [
+          { lat: 18.5074, lng: 73.8077, label: 'Kothrud', stop_order: 1 },
+          { lat: 18.4636, lng: 73.8682, label: 'VIT Pune', stop_order: 2 },
+        ],
+      });
+
+    expect(res.status).toBe(403);
+  });
+
+  it('POST /api/match runs corridor matching from custom driver origin', async () => {
+    const res = await request(app)
+      .post('/api/match')
+      .send({
+        driver_id: '00000000-0000-0000-0000-000000000008',
+        origin_lat: 18.5913,
+        origin_lng: 73.7389,
+        origin_label: 'Hinjewadi Phase 1',
+        matching_mode: 'corridor',
+        corridor_max_detour_km: 5.0,
+        max_seats: 3,
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.matching_mode).toBe('corridor');
+    expect(res.body.origin.lat).toBe(18.5913);
+    expect(res.body.recommended_pool.route_waypoints.length).toBeGreaterThanOrEqual(2);
+    expect(res.body.recommended_pool.riders.length).toBeGreaterThan(0);
+  }, 15000);
 });
 

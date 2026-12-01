@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { User, Car, MapPin, CheckCircle, ArrowRight } from 'lucide-react';
 import { SEO } from '../components/common/SEO.js';
+import { MapPicker } from '../components/map/MapPicker.js';
 import { useAuth } from '../context/AuthContext.js';
 import { supabase } from '../lib/supabase.js';
 
@@ -44,10 +45,15 @@ const onboardingSchema = z.object({
 type OnboardingFormData = z.infer<typeof onboardingSchema>;
 
 export const OnboardingPage: React.FC = () => {
-  const { user, profile, refreshProfile } = useAuth();
+  const { user, profile, isDemoUser, refreshProfile, updateDemoProfile } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState<number>(1);
   const [saving, setSaving] = useState(false);
+  const [homePoint, setHomePoint] = useState<{ lat: number; lng: number; label: string }>({
+    lat: profile?.home_lat ? Number(profile.home_lat) : PUNE_SUBURBS[0].lat,
+    lng: profile?.home_lng ? Number(profile.home_lng) : PUNE_SUBURBS[0].lng,
+    label: profile?.home_label || PUNE_SUBURBS[0].label,
+  });
 
   const {
     register,
@@ -71,20 +77,30 @@ export const OnboardingPage: React.FC = () => {
 
   const onSubmit = async (data: OnboardingFormData) => {
     setSaving(true);
-    const suburb = PUNE_SUBURBS[data.suburb_index];
     const isDriver = data.role === 'driver';
+    const finalLabel = homePoint.label || PUNE_SUBURBS[data.suburb_index]?.label || 'Pune';
 
     try {
-      if (user) {
-        // Update profile in Supabase
-        await supabase.from('profiles').upsert({
-          id: user.id,
+      if (isDemoUser) {
+        updateDemoProfile({
           full_name: data.full_name,
           department: data.department,
           is_driver: isDriver,
-          home_lat: suburb.lat,
-          home_lng: suburb.lng,
-          home_label: suburb.label,
+          home_lat: homePoint.lat,
+          home_lng: homePoint.lng,
+          home_label: finalLabel,
+        });
+      } else if (user) {
+        // Update profile in Supabase
+        await supabase.from('profiles').upsert({
+          id: user.id,
+          email: user.email || profile?.email || '',
+          full_name: data.full_name,
+          department: data.department,
+          is_driver: isDriver,
+          home_lat: homePoint.lat,
+          home_lng: homePoint.lng,
+          home_label: finalLabel,
         });
 
         // If driver, insert vehicle details
@@ -219,22 +235,67 @@ export const OnboardingPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div>
-                  <label htmlFor="suburb_index" className="block text-xs font-bold text-brand-text uppercase mb-1">
-                    Home Base Suburb in Pune <span className="text-brand-danger">*</span>
-                  </label>
-                  <select
-                    id="suburb_index"
-                    {...register('suburb_index')}
-                    aria-required="true"
-                    className="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-background text-brand-text text-sm focus:ring-2 focus:ring-brand-primary min-h-[44px]"
-                  >
-                    {PUNE_SUBURBS.map((suburb, idx) => (
-                      <option key={suburb.label} value={idx}>
-                        {suburb.label}
-                      </option>
-                    ))}
-                  </select>
+                <div className="space-y-3">
+                  <div>
+                    <label htmlFor="suburb_index" className="block text-xs font-bold text-brand-text uppercase mb-1">
+                      Home Base Suburb Preset <span className="text-brand-danger">*</span>
+                    </label>
+                    <select
+                      id="suburb_index"
+                      {...register('suburb_index', {
+                        onChange: (e) => {
+                          const idx = Number(e.target.value);
+                          const chosen = PUNE_SUBURBS[idx];
+                          if (chosen) {
+                            setHomePoint({ lat: chosen.lat, lng: chosen.lng, label: chosen.label });
+                          }
+                        },
+                      })}
+                      aria-required="true"
+                      className="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-background text-brand-text text-sm focus:ring-2 focus:ring-brand-primary min-h-[44px]"
+                    >
+                      {PUNE_SUBURBS.map((suburb, idx) => (
+                        <option key={suburb.label} value={idx}>
+                          {suburb.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="home_label_input" className="block text-xs font-bold text-brand-text uppercase mb-1">
+                      Location Label
+                    </label>
+                    <input
+                      id="home_label_input"
+                      type="text"
+                      value={homePoint.label}
+                      onChange={(e) => setHomePoint((prev) => ({ ...prev, label: e.target.value }))}
+                      placeholder="e.g., Paud Road Depot, Kothrud"
+                      className="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-background text-brand-text text-xs min-h-[40px]"
+                    />
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-bold text-brand-text uppercase mb-1 flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-brand-primary" />
+                      <span>Click on Map to Pin Exact Home / Start Location</span>
+                    </span>
+                    <MapPicker
+                      mode="single"
+                      value={homePoint}
+                      showRouteToCampus={selectedRole === 'driver'}
+                      markerLabel={selectedRole === 'driver' ? 'START' : 'HOME'}
+                      height="240px"
+                      onChange={(pt) =>
+                        setHomePoint((prev) => ({
+                          lat: pt.lat,
+                          lng: pt.lng,
+                          label: pt.label || prev.label,
+                        }))
+                      }
+                    />
+                  </div>
                 </div>
 
                 <button

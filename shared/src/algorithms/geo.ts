@@ -65,3 +65,59 @@ export function unprojectFromPlaneKm(
   return { lat, lng };
 }
 
+/**
+ * Corridor metrics for checking whether a candidate pickup point lies "on the way"
+ * along the segment from (startLat, startLng) to (endLat, endLng).
+ */
+export function corridorMetricsKm(
+  pointLat: number,
+  pointLng: number,
+  startLat: number,
+  startLng: number,
+  endLat: number = PUNE_REF_LAT,
+  endLng: number = PUNE_REF_LNG
+): {
+  perpendicular_km: number;
+  detour_km: number;
+  progress_ratio: number;
+  is_on_corridor: boolean;
+} {
+  const directDist = haversineDistanceKm(startLat, startLng, endLat, endLng);
+  const viaDist =
+    haversineDistanceKm(startLat, startLng, pointLat, pointLng) +
+    haversineDistanceKm(pointLat, pointLng, endLat, endLng);
+  const detour_km = Math.max(0, viaDist - directDist);
+
+  // Project onto local plane to find clamped segment parameter t in [0, 1]
+  const a = projectToPlaneKm(startLat, startLng);
+  const b = projectToPlaneKm(endLat, endLng);
+  const p = projectToPlaneKm(pointLat, pointLng);
+
+  const abx = b.x - a.x;
+  const aby = b.y - a.y;
+  const abLenSq = abx * abx + aby * aby;
+
+  if (abLenSq < 1e-9) {
+    const dist = Math.hypot(p.x - a.x, p.y - a.y);
+    return {
+      perpendicular_km: dist,
+      detour_km,
+      progress_ratio: 0,
+      is_on_corridor: true,
+    };
+  }
+
+  const rawT = ((p.x - a.x) * abx + (p.y - a.y) * aby) / abLenSq;
+  const t = Math.max(0, Math.min(1, rawT));
+  const closestX = a.x + t * abx;
+  const closestY = a.y + t * aby;
+  const perpendicular_km = Math.hypot(p.x - closestX, p.y - closestY);
+
+  return {
+    perpendicular_km,
+    detour_km,
+    progress_ratio: t,
+    is_on_corridor: rawT >= -0.15 && rawT <= 1.1,
+  };
+}
+

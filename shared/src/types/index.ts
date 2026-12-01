@@ -234,11 +234,24 @@ export interface RouteSequenceResult {
 // Unified Matching Pipeline Result
 export interface PoolMatchingResponse {
   driver_id: string;
+  matching_mode?: 'corridor' | 'radius';
+  origin?: {
+    lat: number;
+    lng: number;
+    label: string;
+  };
+  destination?: {
+    lat: number;
+    lng: number;
+    label: string;
+  };
   recommended_pool: {
     riders: Array<{
       profile: Profile;
       pickup_order: number;
       detour_km: number;
+      perpendicular_km?: number;
+      along_route_pct?: number;
       cost_share_inr: number;
     }>;
     route_waypoints: GeoPoint[];
@@ -248,6 +261,8 @@ export interface PoolMatchingResponse {
   };
   metrics: {
     nearby_candidates_found: number;
+    corridor_candidates_found?: number;
+    corridor_max_detour_km?: number;
     clustered_candidates: number;
     schedule_compatible: number;
     route_computation_ms: number;
