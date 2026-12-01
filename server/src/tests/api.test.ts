@@ -149,8 +149,91 @@ describe('CampusConnect Express API Integration Tests', () => {
     expect(res.body.success).toBe(true);
     expect(res.body.matching_mode).toBe('corridor');
     expect(res.body.origin.lat).toBe(18.5913);
-    expect(res.body.recommended_pool.route_waypoints.length).toBeGreaterThanOrEqual(2);
+    expect(res.body.recommended_pool.route_waypoints.length).toBeGreaterThanOrEqual(4);
     expect(res.body.recommended_pool.riders.length).toBeGreaterThan(0);
+
+    // Ensure intermediate stops have distinct coordinates (not stacked at VIT campus)
+    const wps = res.body.recommended_pool.route_waypoints;
+    const intermediate = wps.slice(1, -1);
+    expect(intermediate.length).toBe(res.body.recommended_pool.riders.length);
+    for (const pt of intermediate) {
+      const distFromVit = Math.hypot(pt.lat - 18.4636, pt.lng - 73.8682);
+      expect(distFromVit).toBeGreaterThan(0.003);
+    }
+  }, 15000);
+
+  it('POST /api/match enforces maxDetourKm strictly and maintains exact DP split sums', async () => {
+    const tightRes = await request(app)
+      .post('/api/match')
+      .send({
+        driver_id: '00000000-0000-0000-0000-000000000008',
+        origin_lat: 18.5913,
+        origin_lng: 73.7389,
+        origin_label: 'Hinjewadi Phase 1',
+        matching_mode: 'corridor',
+        maxDetourKm: 0.5,
+        max_seats: 3,
+      });
+
+    const wideRes = await request(app)
+      .post('/api/match')
+      .send({
+        driver_id: '00000000-0000-0000-0000-000000000008',
+        origin_lat: 18.5913,
+        origin_lng: 73.7389,
+        origin_label: 'Hinjewadi Phase 1',
+        matching_mode: 'corridor',
+        maxDetourKm: 5.0,
+        max_seats: 3,
+      });
+
+    expect(tightRes.status).toBe(200);
+    expect(wideRes.status).toBe(200);
+    expect(tightRes.body.metrics.max_detour_km).toBe(0.5);
+    expect(wideRes.body.metrics.max_detour_km).toBe(5);
+    expect(wideRes.body.metrics.corridor_candidates_found).toBeGreaterThanOrEqual(
+      tightRes.body.metrics.corridor_candidates_found
+    );
+
+    for (const rider of tightRes.body.recommended_pool.riders) {
+      expect(Math.max(rider.detour_km, rider.perpendicular_km)).toBeLessThanOrEqual(0.51);
+    }
+
+    const ridersPayable = wideRes.body.recommended_pool.riders_payable_inr;
+    const sumShares = wideRes.body.recommended_pool.riders.reduce(
+      (acc: number, r: any) => acc + r.cost_share_inr,
+      0
+    );
+    expect(sumShares).toBe(ridersPayable);
+    expect(wideRes.body.recommended_pool.rounding_verified).toBe(true);
+  }, 15000);
+
+  it('GET /api/demo/commuters exposes 20 simulated Pune corridor commuters with valid fields', async () => {
+    const res = await request(app).get('/api/demo/commuters');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.count).toBeGreaterThanOrEqual(20);
+    const ids = new Set(res.body.commuters.map((c: any) => c.id));
+    expect(ids.size).toBe(res.body.commuters.length);
+  });
+
+  it('GET /api/pools returns open carpools across Pune suburbs with DP cost estimates', async () => {
+    const res = await request(app).get('/api/pools');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.pools.length).toBeGreaterThanOrEqual(11);
+
+    const suburbsText = res.body.pools
+      .map((p: any) => `${p.driver?.home_label || ''} ${JSON.stringify(p.waypoints)}`)
+      .join(' ')
+      .toLowerCase();
+
+    for (const locality of ['katraj', 'kondhwa', 'bibwewadi', 'kothrud', 'karve nagar', 'hadapsar', 'wanowrie', 'hinjewadi']) {
+      expect(suburbsText).toContain(locality);
+    }
+
+    expect(res.body.pools[0].estimated_rider_share_inr).toBeGreaterThan(0);
+    expect(res.body.pools[0].dp_rounding_verified).toBe(true);
   }, 15000);
 });
 

@@ -28,7 +28,23 @@ interface PoolItem {
     lat: number;
     lng: number;
   }>;
+  route_distance_km?: number;
+  estimated_total_cost_inr?: number;
+  estimated_rider_share_inr?: number;
 }
+
+const SUBURB_KEYWORDS: Record<string, string[]> = {
+  Kondhwa: ['kondhwa', 'bibwewadi', 'nibm', 'iskcon'],
+  Katraj: ['katraj', 'dhankawadi', 'satara road', 'bharati'],
+  Kothrud: ['kothrud', 'paud road', 'karve nagar', 'karve statue'],
+  'Karve Nagar': ['karve nagar', 'hingne', 'rajaram bridge', 'kothrud'],
+  Wanowrie: ['wanowrie', 'fatima nagar', 'srpf', 'salunke'],
+  Hinjewadi: ['hinjewadi', 'aundh', 'wakad'],
+  Kharadi: ['kharadi', 'eon', 'lullanagar'],
+  Hadapsar: ['hadapsar', 'magarpatta', 'gadital', 'wanowrie'],
+  Baner: ['baner', 'bavdhan', 'high street'],
+  Viman: ['viman', 'camp', 'mg road', 'symbiosis'],
+};
 
 function getPoolClosestDistanceKm(pool: PoolItem, pickup: PickedPoint): number | null {
   if (!pool.waypoints || pool.waypoints.length === 0) return null;
@@ -55,11 +71,22 @@ export const FindPoolPage: React.FC = () => {
   const [bookingSuccess, setBookingSuccess] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [showPickupMap, setShowPickupMap] = useState(true);
+  const [hasCustomPickup, setHasCustomPickup] = useState(false);
   const [pickupPoint, setPickupPoint] = useState<PickedPoint>({
-    lat: profile?.home_lat ? Number(profile.home_lat) : 18.4900,
-    lng: profile?.home_lng ? Number(profile.home_lng) : 73.8200,
+    lat: profile?.home_lat ? Number(profile.home_lat) : 18.4576,
+    lng: profile?.home_lng ? Number(profile.home_lng) : 73.8716,
     label: profile?.home_label || 'My Pickup Pin',
   });
+
+  useEffect(() => {
+    if (profile && !hasCustomPickup && profile.home_lat && profile.home_lng) {
+      setPickupPoint({
+        lat: Number(profile.home_lat),
+        lng: Number(profile.home_lng),
+        label: profile.home_label || 'Saved Home Pickup',
+      });
+    }
+  }, [profile, hasCustomPickup]);
 
   useEffect(() => {
     fetchPools();
@@ -115,19 +142,27 @@ export const FindPoolPage: React.FC = () => {
   };
 
   const filteredPools = useMemo(() => {
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
     return pools
       .filter((p) => {
-        const matchSearch =
-          !q ||
-          p.driver?.full_name?.toLowerCase().includes(q) ||
-          p.driver?.department?.toLowerCase().includes(q) ||
-          p.waypoints.some((w) => w.label.toLowerCase().includes(q));
+        const searchable = [
+          p.driver?.full_name || '',
+          p.driver?.department || '',
+          p.driver?.home_label || '',
+          ...(p.waypoints || []).map((w) => w.label),
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        const matchSearch = !q || searchable.includes(q);
+
+        const keywords =
+          selectedSuburb === 'all'
+            ? []
+            : SUBURB_KEYWORDS[selectedSuburb] || [selectedSuburb.toLowerCase()];
 
         const matchSuburb =
-          selectedSuburb === 'all' ||
-          p.driver?.home_label?.toLowerCase().includes(selectedSuburb.toLowerCase()) ||
-          p.waypoints.some((w) => w.label.toLowerCase().includes(selectedSuburb.toLowerCase()));
+          selectedSuburb === 'all' || keywords.some((kw) => searchable.includes(kw));
 
         return matchSearch && matchSuburb;
       })
@@ -185,7 +220,10 @@ export const FindPoolPage: React.FC = () => {
             <MapPicker
               mode="single"
               value={pickupPoint}
-              onChange={setPickupPoint}
+              onChange={(pt) => {
+                setHasCustomPickup(true);
+                setPickupPoint(pt);
+              }}
               markerLabel="PICKUP"
               markerColor="#D5E8E6"
               height="240px"
@@ -228,14 +266,17 @@ export const FindPoolPage: React.FC = () => {
               className="w-full px-3 py-2 rounded-md border border-brand-border bg-brand-background text-brand-text text-xs focus:ring-1 focus:ring-brand-primary min-h-[44px]"
               aria-label="Filter by Suburb"
             >
-              <option value="all">All Pune Suburbs</option>
+              <option value="all">All Pune Suburbs ({pools.length})</option>
               <option value="Kondhwa">Kondhwa / Bibwewadi</option>
+              <option value="Katraj">Katraj / Dhankawadi</option>
               <option value="Kothrud">Kothrud / Paud Road</option>
+              <option value="Karve Nagar">Karve Nagar / Sinhagad Rd</option>
+              <option value="Wanowrie">Wanowrie / Fatima Nagar</option>
               <option value="Hinjewadi">Hinjewadi Phase 1</option>
               <option value="Kharadi">Kharadi / EON Park</option>
               <option value="Hadapsar">Hadapsar / Magarpatta</option>
               <option value="Baner">Baner / High Street</option>
-              <option value="Viman">Viman Nagar</option>
+              <option value="Viman">Viman Nagar / Camp</option>
             </select>
           </div>
         </div>
@@ -319,8 +360,14 @@ export const FindPoolPage: React.FC = () => {
                       <Clock className="w-3 h-3" />
                       <span>{new Date(pool.departure_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
+                    <div className="text-[11px] font-medium text-brand-text mt-0.5">
+                      {pool.estimated_rider_share_inr
+                        ? `Est. DP Share: ₹ ${pool.estimated_rider_share_inr}`
+                        : 'Simulated fare split'}
+                      {pool.route_distance_km ? ` • ${pool.route_distance_km} km` : ''}
+                    </div>
                     <div className="text-[10px] text-brand-text-muted italic">
-                      Simulated fare split
+                      Simulated, no money moves
                     </div>
                   </div>
 

@@ -10,26 +10,31 @@ interface RouteMapProps {
   height?: string;
 }
 
-// Automatically fit bounds and resize map container
+// Automatically fit bounds and resize map container whenever waypoints change
 const RouteBoundsHandler: React.FC<{ positions: [number, number][] }> = ({ positions }) => {
   const map = useMap();
+  const positionsKey = positions.map((p) => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
+
   useEffect(() => {
     map.invalidateSize();
     if (positions.length > 0) {
       try {
         const bounds = L.latLngBounds(positions);
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
       } catch {
         // Fallback
       }
     }
-  }, [map, positions]);
+  }, [map, positionsKey]);
+
   return null;
 };
 
 const createWaypointIcon = (index: number, isLast: boolean) => {
-  const bg = isLast ? '#DC2626' : index === 0 ? '#2563EB' : '#0D9488';
-  const label = isLast ? 'VIT' : index === 0 ? 'START' : `${index}`;
+  const isStart = index === 0;
+  const bg = isLast ? '#DC2626' : isStart ? '#2563EB' : '#0D9488';
+  const label = isLast ? 'VIT' : isStart ? 'START' : `${index}`;
+  const size = isStart || isLast ? 34 : 28;
 
   return L.divIcon({
     className: 'route-waypoint-pin',
@@ -37,23 +42,23 @@ const createWaypointIcon = (index: number, isLast: boolean) => {
       <div style="
         background-color: ${bg};
         color: #FFFFFF;
-        font-weight: 700;
-        font-size: 10px;
+        font-weight: 800;
+        font-size: ${isStart ? '9px' : '11px'};
         letter-spacing: 0.02em;
-        width: 26px;
-        height: 26px;
+        width: ${size}px;
+        height: ${size}px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.35);
         border: 2px solid #FFFFFF;
       ">
         ${label}
       </div>
     `,
-    iconSize: [26, 26],
-    iconAnchor: [13, 13],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 };
 
@@ -78,14 +83,20 @@ export const RouteMap: React.FC<RouteMapProps> = ({ waypoints, height = '400px' 
     );
   }
 
-  const positions: [number, number][] = waypoints.map((p) => [p.lat, p.lng]);
+  const validWaypoints = waypoints.filter(
+    (p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng))
+  );
+  const positions: [number, number][] = validWaypoints.map((p) => [Number(p.lat), Number(p.lng)]);
   const center = positions[Math.floor(positions.length / 2)] || [
     siteConfig.coordinates.lat,
     siteConfig.coordinates.lng,
   ];
+  const directBaseline: [number, number][] | null =
+    positions.length >= 3 ? [positions[0], positions[positions.length - 1]] : null;
+  const pickupCount = Math.max(0, validWaypoints.length - 2);
 
   return (
-    <div className="relative rounded-md overflow-hidden border border-brand-border shadow-sm">
+    <div className="relative rounded-md overflow-hidden border border-brand-border shadow-sm bg-brand-card">
       <div style={{ height }}>
         <MapContainer center={center} zoom={12} scrollWheelZoom={false} className="w-full h-full">
           <RouteBoundsHandler positions={positions} />
@@ -97,27 +108,46 @@ export const RouteMap: React.FC<RouteMapProps> = ({ waypoints, height = '400px' 
             maxZoom={19}
           />
 
-          {/* Polyline connecting stops */}
+          {/* Direct start -> destination baseline for comparing pickup detour */}
+          {directBaseline && (
+            <Polyline
+              positions={directBaseline}
+              pathOptions={{ color: '#94A3B8', weight: 2, opacity: 0.7, dashArray: '6, 8' }}
+            />
+          )}
+
+          {/* Sequenced multi-stop polyline: [start, ...sequencedStops, destination] */}
           <Polyline
             positions={positions}
-            pathOptions={{ color: '#2563EB', weight: 4, opacity: 0.8 }}
+            pathOptions={{ color: '#2563EB', weight: 4, opacity: 0.9 }}
           />
 
           {/* Waypoint Markers */}
-          {waypoints.map((pt, idx) => {
-            const isLast = idx === waypoints.length - 1;
+          {validWaypoints.map((pt, idx) => {
+            const isLast = idx === validWaypoints.length - 1;
+            const isStart = idx === 0;
             const icon = createWaypointIcon(idx, isLast);
+            const zIndexOffset = isStart ? 200 : isLast ? 250 : 400 + idx;
 
             return (
-              <Marker key={`${pt.id}-${idx}`} position={[pt.lat, pt.lng]} icon={icon}>
+              <Marker
+                key={`${pt.id}-${idx}-${pt.lat}-${pt.lng}`}
+                position={[Number(pt.lat), Number(pt.lng)]}
+                icon={icon}
+                zIndexOffset={zIndexOffset}
+              >
                 <Popup>
                   <div className="text-xs p-1 text-slate-800">
                     <div className="font-semibold text-xs">
-                      {isLast ? 'Final Destination' : idx === 0 ? 'Driver Departure' : `Stop #${idx}`}
+                      {isLast
+                        ? 'Final Destination (VIT Pune)'
+                        : isStart
+                        ? 'Driver Start Location'
+                        : `Pickup Stop #${idx}`}
                     </div>
                     <div className="text-slate-600 mt-0.5">{pt.label || 'Pickup Location'}</div>
                     <div className="text-slate-400 font-mono text-[10px] mt-0.5">
-                      {pt.lat.toFixed(4)}, {pt.lng.toFixed(4)}
+                      {Number(pt.lat).toFixed(4)}, {Number(pt.lng).toFixed(4)}
                     </div>
                   </div>
                 </Popup>
@@ -126,9 +156,27 @@ export const RouteMap: React.FC<RouteMapProps> = ({ waypoints, height = '400px' 
           })}
         </MapContainer>
       </div>
+
+      {/* Compact Route Legend */}
+      <div className="px-3 py-1.5 bg-brand-surface/80 border-t border-brand-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-brand-text-muted">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] inline-block" />
+            <span>Start</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#0D9488] inline-block" />
+            <span>Pickup Stops ({pickupCount})</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626] inline-block" />
+            <span>VIT Pune</span>
+          </span>
+        </div>
+        {directBaseline && <span className="italic">Dashed: Direct corridor baseline</span>}
+      </div>
     </div>
   );
 };
 
 export default RouteMap;
-

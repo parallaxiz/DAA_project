@@ -11,6 +11,7 @@ import {
   sequenceRoute,
 } from '@campusconnect/shared/algorithms';
 import { GeoPoint } from '@campusconnect/shared/types';
+import { SIMULATED_PUNE_COMMUTERS } from '../data/simulatedCommuters.js';
 
 const router = Router();
 const enginePath = path.resolve('engine/engine.exe');
@@ -136,9 +137,12 @@ router.post('/fake-person', requireAuth, requireAdmin, async (req: Authenticated
     const { data: allProfiles } = await supabase
       .from('profiles')
       .select('id, full_name, home_lat, home_lng, home_label')
-      .limit(30);
+      .limit(100);
 
-    const points: GeoPoint[] = (allProfiles || []).map((p: any) => ({
+    const sourceProfiles =
+      allProfiles && allProfiles.length > 0 ? allProfiles : SIMULATED_PUNE_COMMUTERS;
+
+    const points: GeoPoint[] = sourceProfiles.map((p: any) => ({
       id: p.id,
       lat: Number(p.home_lat),
       lng: Number(p.home_lng),
@@ -169,12 +173,12 @@ router.post('/fake-person', requireAuth, requireAdmin, async (req: Authenticated
       simulated_active: shouldSpawn,
       simulated_person: shouldSpawn
         ? {
-            id: fakeId,
-            name: 'Simulated Peer (Hinjewadi)',
-            lat: fakePersonLat,
-            lng: fakePersonLng,
-            is_simulated: true,
-          }
+          id: fakeId,
+          name: 'Simulated Peer (Hinjewadi)',
+          lat: fakePersonLat,
+          lng: fakePersonLng,
+          is_simulated: true,
+        }
         : null,
       total_commuters: points.length,
       before_after_comparison: {
@@ -197,6 +201,18 @@ router.post('/fake-person', requireAuth, requireAdmin, async (req: Authenticated
   } catch (err: any) {
     res.status(500).json({ error: 'Demo simulation error', details: err.message });
   }
+});
+
+/**
+ * GET /api/demo/commuters
+ * Returns the 20 simulated Pune student commuters dataset used for corridor/slider demos
+ */
+router.get('/commuters', (_req, res: Response) => {
+  res.json({
+    success: true,
+    count: SIMULATED_PUNE_COMMUTERS.length,
+    commuters: SIMULATED_PUNE_COMMUTERS,
+  });
 });
 
 export default router;

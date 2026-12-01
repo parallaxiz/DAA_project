@@ -258,11 +258,15 @@ export interface PoolMatchingResponse {
     total_route_distance_km: number;
     departure_time: string;
     total_cost_inr: number;
+    driver_absorbed_inr?: number;
+    riders_payable_inr?: number;
+    rounding_verified?: boolean;
   };
   metrics: {
     nearby_candidates_found: number;
     corridor_candidates_found?: number;
     corridor_max_detour_km?: number;
+    max_detour_km?: number;
     clustered_candidates: number;
     schedule_compatible: number;
     route_computation_ms: number;

@@ -9,6 +9,7 @@ import {
   sequenceRoute,
   haversineDistanceKm,
   corridorMetricsKm,
+  isWithinCorridorDetour,
   PUNE_REF_LAT,
   PUNE_REF_LNG,
 } from '@campusconnect/shared/algorithms';
@@ -73,7 +74,9 @@ const routeSeqSchema = z.object({
 const matchReqSchema = z.object({
   driver_id: z.string(),
   max_radius_km: z.number().positive().default(8.0),
-  corridor_max_detour_km: z.number().positive().max(25).default(4.0),
+  corridor_max_detour_km: z.number().positive().max(25).optional(),
+  maxDetourKm: z.number().positive().max(25).optional(),
+  override_corridor_alignment: z.boolean().default(false),
   matching_mode: z.enum(['corridor', 'radius']).default('corridor'),
   origin_lat: z.number().min(-90).max(90).optional(),
   origin_lng: z.number().min(-180).max(180).optional(),
@@ -197,6 +200,8 @@ router.post('/match', async (req: Request, res: Response) => {
     driver_id,
     max_radius_km,
     corridor_max_detour_km,
+    maxDetourKm,
+    override_corridor_alignment,
     matching_mode,
     origin_lat,
     origin_lng,
@@ -204,6 +209,7 @@ router.post('/match', async (req: Request, res: Response) => {
     max_seats,
     day_of_week,
   } = parsed.data;
+  const effectiveMaxDetourKm = Number((maxDetourKm ?? corridor_max_detour_km ?? 2.5).toFixed(2));
   const supabase = getSupabaseAdmin();
 
   try {
@@ -232,7 +238,7 @@ router.post('/match', async (req: Request, res: Response) => {
     const searchCenterLng = matching_mode === 'corridor' ? (dLng + PUNE_REF_LNG) / 2.0 : dLng;
     const searchRadiusKm =
       matching_mode === 'corridor'
-        ? Math.max(max_radius_km, directTripKm / 2.0 + corridor_max_detour_km + 2.0)
+        ? Math.max(max_radius_km, directTripKm / 2.0 + effectiveMaxDetourKm + 2.0)
         : max_radius_km;
 
     let rawCandidates: any[] = [];
@@ -263,53 +269,16 @@ router.post('/match', async (req: Request, res: Response) => {
       });
     }
 
-    // Score every candidate against the Driver Start -> VIT Pune corridor
-    const scoredCandidates = rawCandidates.map((c: any) => {
-      const m = corridorMetricsKm(
-        Number(c.home_lat),
-        Number(c.home_lng),
-        dLat,
-        dLng,
-        PUNE_REF_LAT,
-        PUNE_REF_LNG
-      );
-      return { profile: c, ...m };
-    });
-
-    let candidatesWithMetrics =
-      matching_mode === 'corridor'
-        ? scoredCandidates.filter(
-            (item) => item.is_on_corridor && item.perpendicular_km <= corridor_max_detour_km
-          )
-        : scoredCandidates.filter(
-            (item) =>
-              haversineDistanceKm(
-                dLat,
-                dLng,
-                Number(item.profile.home_lat),
-                Number(item.profile.home_lng)
-              ) <= max_radius_km
-          );
-
-    const corridorCandidatesFound = scoredCandidates.filter(
-      (item) => item.is_on_corridor && item.perpendicular_km <= corridor_max_detour_km
-    ).length;
-
-    // If strict corridor filter matched 0 DB users, broaden gracefully to nearest peers on corridor
-    if (candidatesWithMetrics.length === 0 && scoredCandidates.length > 0) {
-      candidatesWithMetrics = [...scoredCandidates]
-        .sort((a, b) => a.perpendicular_km - b.perpendicular_km)
-        .slice(0, Math.max(max_seats, 3));
-    }
-
-    // Offline / unseeded simulated corridor commuter candidates fallback (interpolated along route)
-    if (candidatesWithMetrics.length === 0) {
-      const syntheticPeers = [
+    // Offline / unseeded DB fallback only when no database profiles exist at all
+    let usingOfflineFallback = false;
+    if (rawCandidates.length === 0) {
+      usingOfflineFallback = true;
+      rawCandidates = [
         {
           id: 'sim-rider-1',
           full_name: 'Aarav Mehta',
-          home_lat: Number((dLat + (PUNE_REF_LAT - dLat) * 0.28 + 0.004).toFixed(6)),
-          home_lng: Number((dLng + (PUNE_REF_LNG - dLng) * 0.28 - 0.003).toFixed(6)),
+          home_lat: Number((dLat + (PUNE_REF_LAT - dLat) * 0.28 + 0.002).toFixed(6)),
+          home_lng: Number((dLng + (PUNE_REF_LNG - dLng) * 0.28 - 0.002).toFixed(6)),
           home_label: 'Corridor Stop 1',
           department: 'Computer Engineering',
           is_driver: false,
@@ -317,8 +286,8 @@ router.post('/match', async (req: Request, res: Response) => {
         {
           id: 'sim-rider-2',
           full_name: 'Isha Deshmukh',
-          home_lat: Number((dLat + (PUNE_REF_LAT - dLat) * 0.54 - 0.005).toFixed(6)),
-          home_lng: Number((dLng + (PUNE_REF_LNG - dLng) * 0.54 + 0.004).toFixed(6)),
+          home_lat: Number((dLat + (PUNE_REF_LAT - dLat) * 0.54 - 0.009).toFixed(6)),
+          home_lng: Number((dLng + (PUNE_REF_LNG - dLng) * 0.54 + 0.008).toFixed(6)),
           home_label: 'Corridor Stop 2',
           department: 'Information Technology',
           is_driver: false,
@@ -326,20 +295,65 @@ router.post('/match', async (req: Request, res: Response) => {
         {
           id: 'sim-rider-3',
           full_name: 'Rohan Patil',
-          home_lat: Number((dLat + (PUNE_REF_LAT - dLat) * 0.78 + 0.003).toFixed(6)),
-          home_lng: Number((dLng + (PUNE_REF_LNG - dLng) * 0.78 + 0.005).toFixed(6)),
+          home_lat: Number((dLat + (PUNE_REF_LAT - dLat) * 0.78 + 0.018).toFixed(6)),
+          home_lng: Number((dLng + (PUNE_REF_LNG - dLng) * 0.78 + 0.016).toFixed(6)),
           home_label: 'Corridor Stop 3',
           department: 'Electronics & Telecom',
           is_driver: false,
         },
       ];
-      candidatesWithMetrics = syntheticPeers.map((p) => ({
-        profile: p,
-        ...corridorMetricsKm(p.home_lat, p.home_lng, dLat, dLng, PUNE_REF_LAT, PUNE_REF_LNG),
-      }));
     }
 
-    // Sort candidates: riders first, then minimal perpendicular detour, then along route progress
+    // Score every candidate against the Driver Start -> VIT Pune corridor
+    const isLongTrip = directTripKm > 1.5;
+    const scoredCandidates = rawCandidates
+      .map((c: any) => {
+        const cLat = Number(c.home_lat);
+        const cLng = Number(c.home_lng);
+        const m = corridorMetricsKm(cLat, cLng, dLat, dLng, PUNE_REF_LAT, PUNE_REF_LNG);
+        const distToStartKm = haversineDistanceKm(dLat, dLng, cLat, cLng);
+        const distToCampusKm = haversineDistanceKm(cLat, cLng, PUNE_REF_LAT, PUNE_REF_LNG);
+        return { profile: c, ...m, distToStartKm, distToCampusKm };
+      })
+      .filter((item) => {
+        // Skip people already right inside VIT Pune campus when driving from afar
+        if (isLongTrip && item.distToCampusKm < 0.45) return false;
+        // Skip duplicate point stacked directly on driver's own start pin
+        if (item.distToStartKm < 0.12) return false;
+        return true;
+      });
+
+    // Strictly enforce effectiveMaxDetourKm along the active corridor
+    const strictCorridorMatches = scoredCandidates.filter((item) =>
+      isWithinCorridorDetour(item, effectiveMaxDetourKm, !override_corridor_alignment)
+    );
+
+    const candidatesWithMetrics =
+      matching_mode === 'corridor'
+        ? strictCorridorMatches
+        : scoredCandidates.filter((item) => item.distToStartKm <= max_radius_km);
+
+    const corridorCandidatesFound = strictCorridorMatches.length;
+
+    // Fetch real timetable schedules for candidates on this day_of_week
+    const candidateIds = candidatesWithMetrics.map((c) => c.profile.id);
+    const scheduleByUserId = new Map<string, { start_min: number; end_min: number }>();
+    if (candidateIds.length > 0 && !usingOfflineFallback) {
+      const { data: riderSchedules } = await supabase
+        .from('schedules')
+        .select('user_id, start_time, end_time')
+        .eq('day_of_week', day_of_week)
+        .in('user_id', candidateIds);
+
+      (riderSchedules || []).forEach((s: any) => {
+        scheduleByUserId.set(s.user_id, {
+          start_min: parseTimeToMin(s.start_time),
+          end_min: parseTimeToMin(s.end_time),
+        });
+      });
+    }
+
+    // Sort candidates: riders first, minimal detour, then along route progress
     candidatesWithMetrics.sort((a, b) => {
       const aIsRider = a.profile.is_driver === false ? 0 : 1;
       const bIsRider = b.profile.is_driver === false ? 0 : 1;
@@ -361,16 +375,47 @@ router.post('/match', async (req: Request, res: Response) => {
       label: c.full_name,
     }));
 
-    const clusterRes = clusterPoints(candidatePoints, 2.5);
+    const clusterRes =
+      candidatePoints.length > 0
+        ? clusterPoints(candidatePoints, 2.5)
+        : { clusters: [], isolated: [], threshold_km: 2.5, total_points: 0, elapsed_microseconds: 0 };
 
-    // 5. Stage 3: Timetable Synchronization (Algorithm B)
-    const selectedCandidates = candidates.slice(0, max_seats);
+    // 5. Stage 3: Timetable Synchronization (Algorithm B) & Distinct Stop Selection
+    // Pick up to max_seats candidates that are spatially distinct (>= 0.35 km apart) so pickups span the corridor
+    const selectedCandidates: any[] = [];
+    for (const item of candidatesWithMetrics) {
+      if (selectedCandidates.length >= max_seats) break;
+      const c = item.profile;
+      const tooCloseToPicked = selectedCandidates.some(
+        (picked) =>
+          haversineDistanceKm(
+            Number(picked.home_lat),
+            Number(picked.home_lng),
+            Number(c.home_lat),
+            Number(c.home_lng)
+          ) < 0.35
+      );
+      if (!tooCloseToPicked) {
+        selectedCandidates.push(c);
+      }
+    }
+    if (selectedCandidates.length < max_seats) {
+      for (const item of candidatesWithMetrics) {
+        if (selectedCandidates.length >= max_seats) break;
+        if (!selectedCandidates.some((p) => p.id === item.profile.id)) {
+          selectedCandidates.push(item.profile);
+        }
+      }
+    }
 
-    const riderScheduleInputs = selectedCandidates.map((c: any) => ({
-      user_id: c.id,
-      free_start_min: driverStartMin,
-      free_end_min: driverEndMin,
-    }));
+    const riderScheduleInputs = selectedCandidates.map((c: any) => {
+      const sched = scheduleByUserId.get(c.id);
+      return {
+        user_id: c.id,
+        free_start_min: sched?.start_min ?? driverStartMin,
+        free_end_min: sched?.end_min ?? driverEndMin,
+      };
+    });
 
     const syncRes = synchronizeTimetable(
       {
@@ -402,7 +447,7 @@ router.post('/match', async (req: Request, res: Response) => {
       id: c.id,
       lat: Number(c.home_lat),
       lng: Number(c.home_lng),
-      label: c.full_name,
+      label: `${c.full_name} (${c.home_label || 'Pickup Stop'})`,
     }));
 
     const routeInputPoints: GeoPoint[] = [
@@ -428,11 +473,11 @@ router.post('/match', async (req: Request, res: Response) => {
 
     const riderCostInputs = sequencedRiders.map((c: any, index: number) => {
       const m = metricById.get(c.id);
-      const detourKm = Math.max(0.4, Number((m?.detour_km ?? 1.0).toFixed(1)));
+      const detourKm = Number((m?.detour_km ?? 0.5).toFixed(2));
       return {
         rider_id: c.id,
         name: c.full_name,
-        detour_km: detourKm,
+        detour_km: Math.max(0.1, detourKm),
         pickup_order: index + 1,
         trips_per_week: 5,
       };
@@ -441,21 +486,24 @@ router.post('/match', async (req: Request, res: Response) => {
     const costRes = allocateFairCost({
       totalCostInr: totalTripCostInr,
       riders: riderCostInputs,
-      driverAbsorptionPct: 15, // Driver contributes 15%
+      driverAbsorptionPct: sequencedRiders.length > 0 ? 15 : 100,
     });
 
     const shareMap = new Map<string, number>();
     costRes.shares.forEach((s) => shareMap.set(s.rider_id, s.share_inr));
+
+    const ridersPayableInr =
+      sequencedRiders.length > 0 ? Math.max(0, totalTripCostInr - costRes.driver_absorbed_inr) : 0;
 
     const finalRiders = sequencedRiders.map((c: any, idx: number) => {
       const m = metricById.get(c.id);
       return {
         profile: c,
         pickup_order: idx + 1,
-        detour_km: riderCostInputs[idx]?.detour_km || 1.0,
-        perpendicular_km: Number((m?.perpendicular_km ?? 0.5).toFixed(2)),
+        detour_km: Number((m?.detour_km ?? 0).toFixed(2)),
+        perpendicular_km: Number((m?.perpendicular_km ?? 0).toFixed(2)),
         along_route_pct: Math.round((m?.progress_ratio ?? 0.5) * 100),
-        cost_share_inr: shareMap.get(c.id) || Math.round(totalTripCostInr / Math.max(1, sequencedRiders.length)),
+        cost_share_inr: shareMap.get(c.id) ?? 0,
       };
     });
 
@@ -479,11 +527,15 @@ router.post('/match', async (req: Request, res: Response) => {
         total_route_distance_km: routeRes.total_distance_km,
         departure_time: syncRes.departure_time_str,
         total_cost_inr: totalTripCostInr,
+        driver_absorbed_inr: costRes.driver_absorbed_inr,
+        riders_payable_inr: ridersPayableInr,
+        rounding_verified: costRes.rounding_verified,
       },
       metrics: {
         nearby_candidates_found: rawCandidates.length,
         corridor_candidates_found: corridorCandidatesFound,
-        corridor_max_detour_km,
+        corridor_max_detour_km: effectiveMaxDetourKm,
+        max_detour_km: effectiveMaxDetourKm,
         clustered_candidates: clusterRes.clusters.reduce((acc, c) => acc + c.members.length, 0),
         schedule_compatible: syncRes.matching_riders.length,
         route_computation_ms: Number((routeRes.elapsed_microseconds / 1000).toFixed(2)),

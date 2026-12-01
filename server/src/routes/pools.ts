@@ -2,91 +2,31 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireDriver, AuthenticatedRequest } from '../middleware/auth.js';
 import getSupabaseAdmin from '../services/supabase.js';
+import {
+  attachPoolCostEstimates,
+  getSimulatedOpenPools,
+  SIMULATED_OPEN_POOLS,
+} from '../data/simulatedCommuters.js';
 
 const router = Router();
 
 let hasLoggedPoolsWarning = false;
 
-const FALLBACK_POOLS = [
-  {
-    id: '20000000-0000-0000-0000-000000000001',
-    driver_id: '00000000-0000-0000-0000-000000000008',
-    status: 'open',
-    departure_time: new Date(Date.now() + 45 * 60000).toISOString(),
-    seats_available: 2,
-    driver: {
-      full_name: 'Isha Deshmukh',
-      email: 'isha.deshmukh@campusconnect.vit.edu',
-      department: 'Information Technology',
-      home_label: 'Paud Road, Kothrud',
-    },
-    vehicle: {
-      model: 'Tata Nexon EV',
-      reg_number: 'MH 12 CC 2026',
-      seats: 4,
-      fuel_efficiency_kmpl: 30,
-      fuel_type: 'ev',
-    },
-    waypoints: [
-      { stop_order: 1, label: 'Paud Road Depot', lat: 18.5074, lng: 73.8077 },
-      { stop_order: 2, label: 'Karve Statue Stop', lat: 18.5012, lng: 73.8185 },
-      { stop_order: 3, label: 'VIT Pune Upper Gate', lat: 18.4636, lng: 73.8682 },
-    ],
-    members: [],
-  },
-  {
-    id: '20000000-0000-0000-0000-000000000002',
-    driver_id: '00000000-0000-0000-0000-000000000009',
-    status: 'open',
-    departure_time: new Date(Date.now() + 90 * 60000).toISOString(),
-    seats_available: 3,
-    driver: {
-      full_name: 'Ananya Joshi',
-      email: 'ananya.joshi@campusconnect.vit.edu',
-      department: 'Mechanical Engineering',
-      home_label: 'EON IT Park, Kharadi',
-    },
-    vehicle: {
-      model: 'Hyundai i20',
-      reg_number: 'MH 12 CC 2027',
-      seats: 4,
-      fuel_efficiency_kmpl: 16,
-      fuel_type: 'petrol',
-    },
-    waypoints: [
-      { stop_order: 1, label: 'EON Free Zone Kharadi', lat: 18.5516, lng: 73.9348 },
-      { stop_order: 2, label: 'Magarpatta South Gate', lat: 18.5140, lng: 73.9280 },
-      { stop_order: 3, label: 'VIT Pune Kondhwa Gate', lat: 18.4636, lng: 73.8682 },
-    ],
-    members: [],
-  },
-  {
-    id: '20000000-0000-0000-0000-000000000003',
-    driver_id: '00000000-0000-0000-0000-000000000010',
-    status: 'open',
-    departure_time: new Date(Date.now() + 120 * 60000).toISOString(),
-    seats_available: 1,
-    driver: {
-      full_name: 'Pooja Kulkarni',
-      email: 'pooja.kulkarni@campusconnect.vit.edu',
-      department: 'AIDS',
-      home_label: 'Symbiosis Rd, Viman Nagar',
-    },
-    vehicle: {
-      model: 'Maruti Baleno',
-      reg_number: 'MH 12 CC 2028',
-      seats: 4,
-      fuel_efficiency_kmpl: 20,
-      fuel_type: 'cng',
-    },
-    waypoints: [
-      { stop_order: 1, label: 'Phoenix Mall Stop', lat: 18.5679, lng: 73.9143 },
-      { stop_order: 2, label: 'Swargate Junction', lat: 18.5018, lng: 73.8586 },
-      { stop_order: 3, label: 'VIT Pune Main Gate', lat: 18.4636, lng: 73.8682 },
-    ],
-    members: [],
-  },
-];
+function filterPoolsByQuery(pools: any[], query: string) {
+  if (!query) return pools;
+  return pools.filter((p: any) => {
+    const driverName = p.driver?.full_name?.toLowerCase() || '';
+    const dept = p.driver?.department?.toLowerCase() || '';
+    const homeLabel = p.driver?.home_label?.toLowerCase() || '';
+    const waypointsStr = JSON.stringify(p.waypoints || '').toLowerCase();
+    return (
+      driverName.includes(query) ||
+      dept.includes(query) ||
+      homeLabel.includes(query) ||
+      waypointsStr.includes(query)
+    );
+  });
+}
 
 const createPoolSchema = z.object({
   vehicle_id: z.string().uuid().optional(),
@@ -111,49 +51,39 @@ router.get('/', async (req, res: Response) => {
   const supabase = getSupabaseAdmin();
 
   try {
-    let poolQuery = supabase
+    const poolQuery = supabase
       .from('pools')
       .select('*, driver:profiles!driver_id(*), vehicle:vehicles(*), members:pool_members(*)')
       .eq('status', 'open')
       .order('departure_time', { ascending: true })
-      .limit(30);
+      .limit(60);
 
     const { data: pools, error } = await poolQuery;
+    const simulatedPools = getSimulatedOpenPools();
 
     if (error) {
       if (!hasLoggedPoolsWarning) {
         console.warn(`[Supabase Notice] Unable to query pools (${error.message}). Serving simulated Pune carpools.`);
         hasLoggedPoolsWarning = true;
       }
-      let filteredFallback = FALLBACK_POOLS;
-      if (query) {
-        filteredFallback = filteredFallback.filter((p: any) => {
-          const driverName = p.driver?.full_name?.toLowerCase() || '';
-          const dept = p.driver?.department?.toLowerCase() || '';
-          const waypointsStr = JSON.stringify(p.waypoints || '').toLowerCase();
-          return driverName.includes(query) || dept.includes(query) || waypointsStr.includes(query);
-        });
-      }
-      return res.json({ success: true, pools: filteredFallback });
+      return res.json({ success: true, pools: filterPoolsByQuery(simulatedPools, query) });
     }
 
-    let filtered = (pools && pools.length > 0) ? pools : FALLBACK_POOLS;
-    if (query) {
-      filtered = filtered.filter((p: any) => {
-        const driverName = p.driver?.full_name?.toLowerCase() || '';
-        const dept = p.driver?.department?.toLowerCase() || '';
-        const waypointsStr = JSON.stringify(p.waypoints || '').toLowerCase();
-        return driverName.includes(query) || dept.includes(query) || waypointsStr.includes(query);
-      });
-    }
+    // Merge real DB pools with simulated corridor pools, preserving real pools first without ID duplication
+    const dbPoolsWithEstimates = (pools || []).map((p: any) => attachPoolCostEstimates(p));
+    const seenIds = new Set(dbPoolsWithEstimates.map((p: any) => p.id));
+    const mergedPools = [
+      ...dbPoolsWithEstimates,
+      ...simulatedPools.filter((sp) => !seenIds.has(sp.id)),
+    ];
 
-    res.json({ success: true, pools: filtered });
+    res.json({ success: true, pools: filterPoolsByQuery(mergedPools, query) });
   } catch (err: any) {
     if (!hasLoggedPoolsWarning) {
       console.warn(`[Supabase Notice] Pools fetch exception (${err.message}). Serving simulated Pune carpools.`);
       hasLoggedPoolsWarning = true;
     }
-    res.json({ success: true, pools: FALLBACK_POOLS });
+    res.json({ success: true, pools: filterPoolsByQuery(getSimulatedOpenPools(), query) });
   }
 });
 
@@ -213,10 +143,14 @@ router.get('/:id', async (req, res: Response) => {
       .maybeSingle();
 
     if (error || !pool) {
+      const simPool = getSimulatedOpenPools().find((p) => p.id === id);
+      if (simPool) {
+        return res.json({ success: true, pool: simPool });
+      }
       return res.status(404).json({ error: 'Carpool not found' });
     }
 
-    res.json({ success: true, pool });
+    res.json({ success: true, pool: attachPoolCostEstimates(pool) });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to retrieve pool', details: err.message });
   }
@@ -241,6 +175,21 @@ router.post('/:id/join', requireAuth, async (req: AuthenticatedRequest, res: Res
       .maybeSingle();
 
     if (poolErr || !pool) {
+      const simPool = SIMULATED_OPEN_POOLS.find((p) => p.id === poolId);
+      if (simPool && simPool.seats_available > 0) {
+        return res.json({
+          success: true,
+          simulated: true,
+          membership: {
+            pool_id: poolId,
+            rider_id: riderId,
+            pickup_lat: pickup_lat || simPool.waypoints[0]?.lat || 18.5074,
+            pickup_lng: pickup_lng || simPool.waypoints[0]?.lng || 73.8077,
+            pickup_order: 1,
+            status: 'requested',
+          },
+        });
+      }
       return res.status(404).json({ error: 'Pool not found' });
     }
 

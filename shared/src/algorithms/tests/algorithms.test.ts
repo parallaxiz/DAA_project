@@ -9,6 +9,7 @@ import {
   sequenceRoute,
   haversineDistanceKm,
   corridorMetricsKm,
+  isWithinCorridorDetour,
 } from '../index.js';
 import { GeoPoint } from '../../types/index.js';
 
@@ -206,6 +207,8 @@ describe('Algorithm E: Multi-Stop Route Sequencing (Held-Karp DP & 2-Opt)', () =
     expect(onWay.progress_ratio).toBeGreaterThan(0.2);
     expect(onWay.progress_ratio).toBeLessThan(0.8);
     expect(farOff.perpendicular_km).toBeGreaterThan(5.0);
+    expect(isWithinCorridorDetour(onWay, 1.0)).toBe(true);
+    expect(isWithinCorridorDetour(farOff, 1.0)).toBe(false);
   });
 });
 

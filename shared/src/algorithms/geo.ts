@@ -121,3 +121,29 @@ export function corridorMetricsKm(
   };
 }
 
+/**
+ * Checks whether a candidate stop falls within maxDetourKm along the active corridor
+ * from driver origin toward campus destination.
+ */
+export function isWithinCorridorDetour(
+  metrics: {
+    perpendicular_km: number;
+    detour_km: number;
+    progress_ratio: number;
+    is_on_corridor: boolean;
+  },
+  maxDetourKm: number,
+  enforceCorridorAlignment: boolean = true
+): boolean {
+  const effectiveDetourKm = Math.max(metrics.detour_km, metrics.perpendicular_km);
+  if (effectiveDetourKm > maxDetourKm) return false;
+  if (enforceCorridorAlignment) {
+    return (
+      metrics.is_on_corridor &&
+      metrics.progress_ratio >= 0.04 &&
+      metrics.progress_ratio <= 0.96
+    );
+  }
+  return true;
+}
+
